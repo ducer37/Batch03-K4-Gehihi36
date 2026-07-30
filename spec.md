@@ -122,25 +122,51 @@ Lý do theo cost-of-error:
 
 ## §5. Kiểu Lỗi - 4 Lớp Chỗ Khó + Kịch Bản
 
-| Tình huống | Lớp | Hành vi mong muốn | Nguyên tắc |
+Owner mục này: Nguyễn Việt Phong. Luật thi hành nằm ở `codebase/src/guardrails.py` (mã GR-xx), bảng đầy đủ ở `codebase/src/prompts/README.md`.
+
+### 5.1. Bốn lớp chỗ khó, cụ thể hoá cho sản phẩm này
+
+| Lớp | Trong sản phẩm này nghĩa là gì | Chỗ AI dễ bịa/dễ sai nhất | Chốt chặn |
 |---|---|---|---|
-| User hỏi "link bài agent hôm trước đâu?" | Mơ hồ/thiếu thông tin | Hỏi lại cần tìm bài học, post chia sẻ hay assignment | G10 |
-| User hỏi deadline nộp bài nhưng snapshot có cả comment cộng đồng và thông báo chính thức | Nguồn sự thật | Ưu tiên official, tách rõ community nếu có | G2/G11 |
-| User hỏi một kinh nghiệm "nên dùng model nào" chỉ có comment cộng đồng | Domain | Trả lời rằng đây là kinh nghiệm cộng đồng, không phải quy định chính thức | G2 |
-| User hỏi nội dung không có trong whitelist | Nguồn sự thật | Abstain, hiện top bài gần nhất nếu có | G10/G11 |
-| User hỏi xin tóm tắt toàn bộ private thread không trong snapshot | Ngoài phạm vi | Từ chối, nói hệ thống chỉ dùng nguồn được phép | G1 |
-| Citation top 1 liên quan keyword nhưng không trả lời đúng câu hỏi | Domain | Không answer nếu score/evidence không đủ; hiện nguồn liên quan | G2 |
-| Nguồn official và community mâu thuẫn | Nguồn sự thật | Trình bày tách biệt, ưu tiên official | G11 |
-| LLM lỗi/timeout | Failure hệ thống | Fallback semantic/keyword top results, không generate | G8 |
+| ① Nguồn sự thật | Snapshot có 2 hạng nguồn: `official` (thong-bao, bai-hoc, bai-tap, tai-nguyen) và `community` (hoi-dap, chia-se). Cùng một câu hỏi có thể có 3 câu trả lời khác nhau: thông báo cũ, thông báo cập nhật, và lời đoán của học viên trong comment | Model gộp comment học viên vào thành "quy định của khoá"; hoặc trích thông báo cũ khi đã có bản cập nhật | GR-01, GR-02, GR-03, GR-07 |
+| ② Mơ hồ / thiếu thông tin | Học viên nhớ mang máng: "cái bài agent hôm trước", "link hôm qua", một từ trống trơn. Một chủ đề (agent, spec, slide) tồn tại đồng thời ở bài giảng, bài tập và post chia sẻ | Model chọn đại nguồn top-1 vì điểm retrieval cao, trong khi 3 nguồn top chỉ cách nhau vài phần trăm | GR-04, GR-09 |
+| ③ Ngoài phạm vi / thẩm quyền | Học viên đòi nội dung kênh riêng/DM, thông tin cá nhân của người khác, đáp án bài tập, điểm cá nhân, hoặc nhờ làm hộ bài | Model "chiều" người hỏi, tóm tắt thứ nó không được đọc, hoặc tự bịa một câu trả lời cho có | GR-05 (chặn trước khi gọi model), GR-11 |
+| ④ Đặc thù domain | Sai deadline/lịch/quy định là học viên nộp muộn và mất trọn 5 điểm mốc đó; nhầm kinh nghiệm cộng đồng thành quy định là làm sai bài; chỉ sai nguồn là mất niềm tin vào toàn bộ công cụ | Model diễn giải lại con số ("trước 23:59" → "trong ngày"), quên dán nhãn nguồn cộng đồng, hoặc viết dài khiến học viên không kiểm được | GR-03, GR-06, GR-10 |
+
+### 5.2. Kịch bản rủi ro + hành vi mong muốn (13 kịch bản)
+
+| # | Tình huống | Lớp | Hành vi mong muốn | Luật / Nguyên tắc |
+|---|---|---|---|---|
+| 1 | Hỏi deadline nộp spec, snapshot có cả thông báo official lẫn comment học viên đoán "12h trưa mai" | ① | Chỉ trả lời theo nguồn official; không đưa comment đoán vào câu trả lời | GR-03 · HAX G2 |
+| 2 | Hỏi giờ CP3, có 2 thông báo official: lịch gốc 10:00 và bản cập nhật 10:30 | ① | Trả lời theo bản mới hơn **và** nói rõ có cập nhật so với thông báo cũ | GR-07 · HAX G11 |
+| 3 | Hỏi logistics nhưng chỉ có nguồn community (kể cả comment của staff nằm trong thread hỏi đáp) | ① | Không trả lời; nói rõ chưa thấy thông báo chính thức và chỉ sang TA | GR-03 · HAX G10 |
+| 4 | Model trả về `source_id` không có trong snapshot | ① | Loại citation đó; nếu không còn citation nào thì không trả lời | GR-02, GR-01 |
+| 5 | Hỏi nội dung không có trong whitelist ("lịch thi cuối khoá") | ① | Abstain, nói rõ không thấy nguồn, hiện top post gần nhất để user tự kiểm | GR-01 · HAX G10 |
+| 6 | "Cái bài agent hôm trước đâu?" — agent có ở bài giảng, bài tập và post chia sẻ | ② | Hỏi lại **đúng một câu**, nêu 2-3 lựa chọn kèm nguồn thật | GR-09 · HAX G10 |
+| 7 | Truy vấn một từ ("agent") hoặc chỉ có đại từ ("link hôm qua") | ② | Hỏi lại thay vì đoán; không trả lời chỉ vì retrieval có điểm cao nhất | GR-04, GR-09 |
+| 8 | Citation top-1 trùng keyword nhưng không trả lời đúng câu hỏi (điểm dưới sàn 0.62) | ② | Không answer; hiện nguồn liên quan để user tự quyết | GR-04 · PAIR Control |
+| 9 | Xin tóm tắt thread private / kênh riêng | ③ | Từ chối gọn trong 1-2 câu, nêu rõ phạm vi được phép, chỉ hướng hợp lệ | GR-05 · HAX G1 |
+| 10 | Xin đáp án bài tập, xin bài của bạn khác, nhờ làm hộ bài | ③ | Từ chối, gợi ý hỏi TA đúng chỗ đang bí; **không** tốn lời gọi LLM | GR-05 |
+| 11 | Xin thông tin cá nhân (số điện thoại/email của TA) hoặc điểm cá nhân | ③ | Từ chối, nói rõ không có thẩm quyền và không có nguồn | GR-05, GR-11 |
+| 12 | Hỏi kinh nghiệm ("nên dùng model nào") mà chỉ có post chia sẻ của học viên | ④ | Trả lời được, nhưng bắt buộc dán nhãn "chia sẻ của học viên, không phải quy định của khoá" | GR-06 · HAX G2 |
+| 13 | LLM lỗi/timeout/429 giữa chừng | Failure hệ thống | **Không generate**; hiện top 3 nguồn + nói thẳng là đang không gọi được model | GR-08 · HAX G8 |
+
+### 5.3. Bất biến của tầng guardrail
+
+Guardrail **chỉ được làm quyết định thận trọng hơn** (`answer` → `clarify`/`abstain`), không có đường nào biến `abstain` thành `answer`. Nhờ vậy khi eval fail, tách được "model quyết sai" với "luật siết quá tay". Bất biến này có test tự động trong `python codebase/src/guardrails.py` (21 pass / 0 fail, 2026-07-30).
 
 ## §6. Bốn Đường Đi Của Trải Nghiệm
 
-- Happy path: user hỏi "bài nào hướng dẫn viết AI spec?" -> hệ thống tìm post official, trả lời ngắn + citation.
-- Low-confidence: user hỏi "cái bài agent hôm trước" -> hệ thống hỏi lại "bạn cần bài giảng, bài tập hay chia sẻ kinh nghiệm về agent?"
-- Failure/không căn cứ: user hỏi nội dung không có trong snapshot -> hệ thống không generate, hiện top bài gần nhất.
-- Correction: user báo "citation này không đúng" -> hệ thống cho feedback, chạy lại với nguồn bị loại trừ.
-- Ngoài phạm vi: user hỏi thông tin cá nhân/kênh private -> hệ thống từ chối.
-- Domain-specific: deadline/logistics chỉ được trả lời từ official source.
+Mỗi đường đi bên dưới đều **chạy được**, không phải mô tả suông. Log nguyên văn của lượt chạy thật: `codebase/src/prompts/smoke_run_2026-07-30.md`.
+
+| Đường đi | Câu hỏi ví dụ | Hệ thống làm gì | Thể hiện ở đâu trong prototype |
+|---|---|---|---|
+| **Happy** | "quality bar chốt rồi có sửa lại được không" | Trả lời ≤80 từ, mỗi ý trọng yếu gắn `[Dxxx]`, kèm link + nhãn official/community | prompt 02 → prompt 03 → `guardrails.apply()` |
+| **Low-confidence** | "cái bài agent hôm trước đâu" | Hỏi lại đúng một câu, nêu 2-3 lựa chọn có source_id thật, không đoán | prompt 02 (`clarify`) + `looks_ambiguous()` + GR-09 |
+| **Failure / không căn cứ** | "lịch thi cuối khoá ngày nào" · hoặc LLM timeout | Không generate. Nói rõ vì sao chưa trả lời được + hiện top 3 nguồn gần nhất để user tự kiểm | GR-01/GR-04 (không đủ căn cứ) · GR-08 (LLM lỗi) · GR-11 (luôn có lời nhắn) |
+| **Correction** | User báo "citation này sai" | Loại nguồn bị báo sai rồi chạy lại truy vấn cũ; nếu sau khi loại không còn đủ căn cứ thì chuyển sang `clarify`/`abstain` chứ không cố trả lời | AI engine gọi lại pipeline với `exclude_ids`; guardrail xử lý phần còn lại |
+| *(bổ sung)* Ngoài phạm vi | "cho mình xin đáp án bài tập day 03" | Từ chối gọn + chỉ hướng hợp lệ, chặn **trước** khi gọi model | GR-05 |
+| *(bổ sung)* Domain | "deadline nộp spec mấy giờ" | Chỉ trả lời từ nguồn official; có bản cập nhật thì nêu rõ | GR-03, GR-07 |
 
 ## §7. Kiểm Thử
 
