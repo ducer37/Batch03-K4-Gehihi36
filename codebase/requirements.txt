@@ -1,0 +1,15 @@
+# Discord Knowledge Finder - Python runtime dependencies
+#
+# Python: 3.10+ recommended.
+# Core runtime uses the Python standard library for OpenAI-compatible HTTP calls.
+
+# Local .env loading for development.
+python-dotenv>=1.0.1
+
+# Optional local embedding path. Not needed for OpenAI embedding or Qdrant deploy.
+# Uncomment only if the team intentionally wants to run intfloat/multilingual-e5-base locally.
+# sentence-transformers>=3.0.0
+# torch>=2.2.0
+
+# Optional official SDK. Current adapters use urllib, so this is not required.
+# openai>=1.40.0

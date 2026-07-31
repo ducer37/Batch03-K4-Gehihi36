@@ -31,12 +31,14 @@ Vai trò: Nhóm trưởng, Product Architect, AI Engine.
    - Evidence scorer.
    - Decision maker: answer/clarify/abstain.
    - Answer generator with citation.
+   - Citation verifier.
    - Trace logger.
 4. Chốt product non-goals:
    - Không làm bot Discord realtime trong MVP.
    - Không trả lời deadline/logistics nếu không có nguồn chính thức.
    - Không crawl toàn bộ Discord.
    - Không generate câu trả lời không có citation.
+   - Không dùng LangGraph/multi-agent trong MVP.
 5. Chuẩn bị demo narrative:
    - 1 happy path.
    - 1 hard path: câu mơ hồ hoặc không đủ nguồn.
@@ -101,11 +103,15 @@ Vai trò: Tools, Data Pipeline.
    - Chunk post/thread nếu dài.
    - Gắn citation id.
    - Index keyword và semantic.
+   - Giữ schema hai lớp `SourceDocument` và `Chunk`.
+   - Phân biệt `chunk_kind`: announcement, thread_post, thread_reply, thread_summary.
 3. Làm retriever:
    - Keyword search.
    - Semantic search.
    - Merge/rerank top candidates.
    - Trả về top 3-5 nguồn kèm score.
+   - Dense top 20 + BM25 top 20 + RRF.
+   - Giới hạn 2-3 chunks/thread.
 4. Làm fallback khi LLM lỗi:
    - Hiện top bài liên quan.
    - Không generate câu trả lời.
@@ -115,6 +121,7 @@ Vai trò: Tools, Data Pipeline.
    - Decision.
    - Final answer.
    - Latency nếu có.
+   - Reason code nếu decision là `CLARIFY` hoặc `ABSTAIN`.
 6. Đồng owner evidence mining:
    - Đếm số câu hỏi lặp/số lần học viên phải hỏi lại nếu có thể.
    - Ghi phương pháp đếm để đưa vào `spec.md` §1.
