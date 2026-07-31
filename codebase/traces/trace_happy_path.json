@@ -1,0 +1,38 @@
+{
+  "trace_id": "trace_20260731_090000_happy1",
+  "timestamp": "2026-07-31T09:00:00+07:00",
+  "query": "deadline nộp AI Spec là khi nào?",
+  "intent": "find_resource",
+  "retrieved_sources": [
+    {
+      "citation_id": "D001",
+      "source_type": "official",
+      "title": "Deadline nộp AI Spec Hackathon — 23:59 Ngày 1",
+      "url": "https://discord.com/channels/1234567890/thong-bao/D001",
+      "score": 0.2183,
+      "rank": 1
+    },
+    {
+      "citation_id": "D012",
+      "source_type": "official",
+      "title": "Checkpoint 2 — Artifact Cần Show Lúc 17:00",
+      "url": "https://discord.com/channels/1234567890/thong-bao/D012",
+      "score": 0.1320,
+      "rank": 2
+    },
+    {
+      "citation_id": "D009",
+      "source_type": "community",
+      "title": "Cách viết AI Spec đạt điểm cao — tổng hợp từ rubric",
+      "url": "https://discord.com/channels/1234567890/chia-se/D009",
+      "score": 0.0981,
+      "rank": 3
+    }
+  ],
+  "decision": "answer",
+  "final_answer": "Deadline nộp AI Spec là 23:59 tối ngày 1. Spec cần có đủ: §1 User & Job (evidence chuẩn A hoặc B), §2 Impact, §4 Thiết kế (lát cắt một câu + automation + nguyên tắc HAX/PAIR), §5-§6 Risk Scenarios, §7 Golden Set ≥20 case + quality bar. Nộp bằng cách commit lên repo nhóm trước giờ quy định. [D001]",
+  "latency_ms": 1243,
+  "llm_called": true,
+  "fallback_triggered": false,
+  "error": null
+}

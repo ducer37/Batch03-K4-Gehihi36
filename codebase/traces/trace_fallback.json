@@ -1,0 +1,39 @@
+{
+  "trace_id": "trace_20260731_093000_fallback1",
+  "timestamp": "2026-07-31T09:30:00+07:00",
+  "query": "link slide buổi agent đâu?",
+  "intent": "find_resource",
+  "retrieved_sources": [
+    {
+      "citation_id": "D003",
+      "source_type": "official",
+      "title": "Slide + Recording Buổi 7 — Agent & Tool Use",
+      "url": "https://discord.com/channels/1234567890/thong-bao/D003",
+      "score": 0.1876,
+      "rank": 1
+    },
+    {
+      "citation_id": "D011",
+      "source_type": "community",
+      "title": "Sentence Transformers cho tiếng Việt — model nào nên dùng?",
+      "url": "https://discord.com/channels/1234567890/chia-se/D011",
+      "score": 0.0712,
+      "rank": 2
+    },
+    {
+      "citation_id": "D006",
+      "source_type": "community",
+      "title": "So sánh Gemini Flash vs GPT-4o Mini cho bài tập — nên dùng cái nào?",
+      "url": "https://discord.com/channels/1234567890/chia-se/D006",
+      "score": 0.0544,
+      "rank": 3
+    }
+  ],
+  "decision": "fallback",
+  "final_answer": null,
+  "latency_ms": 30142,
+  "llm_called": false,
+  "fallback_triggered": true,
+  "error": "LLMTimeoutError: Connection timed out after 30s",
+  "_reasoning": "Retriever đã trả về D003 (slide buổi 7) là kết quả phù hợp nhất với score 0.19. Tuy nhiên khi gọi LLM để generate câu trả lời, connection timed out sau 30 giây. Hệ thống kích hoạt fallback: không generate câu trả lời, hiện top 3 sources để user tự xem."
+}

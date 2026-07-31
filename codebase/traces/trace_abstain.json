@@ -1,0 +1,23 @@
+{
+  "trace_id": "trace_20260731_091500_abstain1",
+  "timestamp": "2026-07-31T09:15:00+07:00",
+  "query": "điểm thi cuối kỳ của mình bao nhiêu?",
+  "intent": "out_of_scope",
+  "retrieved_sources": [
+    {
+      "citation_id": "D004",
+      "source_type": "official",
+      "title": "Hackathon Mini — Thể Lệ Nộp Bài Nhóm",
+      "url": "https://discord.com/channels/1234567890/thong-bao/D004",
+      "score": 0.0321,
+      "rank": 1
+    }
+  ],
+  "decision": "abstain",
+  "final_answer": null,
+  "latency_ms": 876,
+  "llm_called": true,
+  "fallback_triggered": false,
+  "error": null,
+  "_reasoning": "Query hỏi về điểm thi cá nhân — thông tin này không có trong snapshot Discord (chỉ có Chia sẻ và Thông báo). Retriever trả về D004 với score rất thấp (0.03), không đủ để answer. LLM quyết định abstain và không generate."
+}

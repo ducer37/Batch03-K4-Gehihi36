@@ -3,38 +3,296 @@
     "source_id": "D001",
     "channel": "thong-bao",
     "source_type": "official",
-    "title": "Thông báo deadline nộp AI Spec hackathon",
-    "content": "Deadline nộp AI Spec là 23:59 ngày 1. Spec cần có user job, evidence, lát cắt một câu, automation, risk scenarios, golden set và quality bar.",
+    "title": "Deadline nộp AI Spec Hackathon — 23:59 Ngày 1",
+    "content": "Nhắc nhở toàn bộ học viên: deadline nộp AI Spec là 23:59 tối nay (Ngày 1). Spec cần có đủ: §1 User & Job (evidence chuẩn A hoặc B), §2 Impact, §4 Thiết kế (lát cắt một câu + automation + nguyên tắc HAX/PAIR), §5-§6 Risk Scenarios, §7 Golden Set ≥20 case + quality bar. Thiếu bất kỳ mục nào sẽ bị trừ điểm theo rubric. Nộp bằng cách commit lên repo nhóm trước giờ quy định.",
     "comments": [],
-    "url": "https://discord.com/channels/example/D001",
-    "created_at": "2026-07-30T09:00:00+07:00",
-    "tags": ["hackathon", "spec", "submission"]
+    "url": "https://discord.com/channels/1234567890/thong-bao/D001",
+    "created_at": "2026-07-30T08:00:00+07:00",
+    "tags": [
+      "deadline",
+      "hackathon",
+      "spec",
+      "submission"
+    ]
   },
   {
     "source_id": "D002",
-    "channel": "chia-se",
-    "source_type": "community",
-    "title": "Thread chia sẻ: kinh nghiệm viết prompt có guardrail",
-    "content": "Một prompt tốt nên nói rõ phạm vi, tiêu chí từ chối, cách citation và cách hỏi lại khi input mơ hồ.",
+    "channel": "thong-bao",
+    "source_type": "official",
+    "title": "Lịch học Tuần 4 — Có đổi phòng ngày thứ Tư",
+    "content": "Lịch học tuần này như sau: Thứ Hai (28/7) — Phòng 201, 8:30-11:30. Thứ Tư (30/7) — ĐỔI SANG Phòng 305 (lầu 3), 8:30-11:30. Thứ Sáu (1/8) — Phòng 201, 8:30-11:30. Lý do đổi phòng thứ Tư: phòng 201 có sự kiện trường. Học viên lưu ý, không lên nhầm tầng.",
     "comments": [
       {
         "comment_id": "D002-C01",
-        "content": "Nên tách prompt classify và prompt answer để dễ eval hơn."
+        "author": "TA_Minh",
+        "content": "Nhắc thêm: thứ Tư mang laptop đủ pin vì phòng 305 ít ổ cắm hơn.",
+        "created_at": "2026-07-28T09:15:00+07:00"
       }
     ],
-    "url": "https://discord.com/channels/example/D002",
-    "created_at": "2026-07-30T10:00:00+07:00",
-    "tags": ["prompt", "guardrail", "ai-engine"]
+    "url": "https://discord.com/channels/1234567890/thong-bao/D002",
+    "created_at": "2026-07-27T20:00:00+07:00",
+    "tags": [
+      "lịch-học",
+      "phòng-học",
+      "tuần-4"
+    ]
   },
   {
     "source_id": "D003",
+    "channel": "thong-bao",
+    "source_type": "official",
+    "title": "Slide + Recording Buổi 7 — Agent & Tool Use",
+    "content": "Slide buổi 7 (Agent & Tool Use) đã upload lên drive: https://drive.google.com/drive/folders/ABC123. Recording buổi học: https://zoom.us/recording/XYZ789. Tài liệu đọc thêm: ReAct paper (Yao et al. 2022) — link trong slide trang cuối. Deadline bài tập lab buổi 7: submit trên VLearn trước 23:59 ngày 31/7.",
+    "comments": [],
+    "url": "https://discord.com/channels/1234567890/thong-bao/D003",
+    "created_at": "2026-07-29T12:00:00+07:00",
+    "tags": [
+      "slide",
+      "recording",
+      "buổi-7",
+      "agent",
+      "tool-use",
+      "deadline"
+    ]
+  },
+  {
+    "source_id": "D004",
+    "channel": "thong-bao",
+    "source_type": "official",
+    "title": "Hackathon Mini — Thể Lệ Nộp Bài Nhóm",
+    "content": "Quy định nộp bài hackathon: (1) Mỗi nhóm dùng chung một repo GitHub. (2) Mỗi thành viên phải có ít nhất 1 commit có ý nghĩa. (3) README phải ghi rõ phân công từng người. (4) File reflection cá nhân nộp riêng trong thư mục reflection/. (5) Demo 5 phút + 5 phút Q&A — mỗi thành viên nói ít nhất một phần. Không có exception cho việc commit muộn sau deadline.",
+    "comments": [
+      {
+        "comment_id": "D004-C01",
+        "author": "TA_Linh",
+        "content": "Repo phải là public hoặc add TA làm collaborator trước CP1 nhé mọi người.",
+        "created_at": "2026-07-30T09:30:00+07:00"
+      },
+      {
+        "comment_id": "D004-C02",
+        "author": "TA_Minh",
+        "content": "Commit squash không tính là 'commit có ý nghĩa'. Cần thấy lịch sử commit thực tế của từng người.",
+        "created_at": "2026-07-30T09:45:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/thong-bao/D004",
+    "created_at": "2026-07-30T09:00:00+07:00",
+    "tags": [
+      "hackathon",
+      "nộp-bài",
+      "thể-lệ",
+      "nhóm",
+      "repo"
+    ]
+  },
+  {
+    "source_id": "D005",
     "channel": "chia-se",
     "source_type": "community",
-    "title": "Thread chia sẻ: automation và augmentation trong sản phẩm AI",
-    "content": "Nếu sai thì đắt, nên để AI ở mức augment hoặc conditional. Nếu sai rẻ và user tự sửa được, có thể automate.",
+    "title": "Kinh nghiệm viết prompt guardrail hiệu quả",
+    "content": "Sau khi thử nhiều cách, mình thấy cấu trúc prompt guardrail tốt nhất gồm 4 phần: (1) Phạm vi hệ thống — nói rõ hệ thống làm được gì và không làm gì. (2) Tiêu chí từ chối — khi nào thì abstain, khi nào thì hỏi lại. (3) Format citation bắt buộc — không có citation thì không được answer. (4) Cách xử lý mâu thuẫn nguồn — ưu tiên official, tách biệt community. Quan trọng nhất: test guardrail với edge cases trước khi integrate vào pipeline chính.",
+    "comments": [
+      {
+        "comment_id": "D005-C01",
+        "author": "hv_phong",
+        "content": "Thêm ý: nên tách prompt classify intent và prompt generate answer thành 2 call riêng, dễ eval hơn nhiều.",
+        "created_at": "2026-07-30T11:00:00+07:00"
+      },
+      {
+        "comment_id": "D005-C02",
+        "author": "hv_duc",
+        "content": "Đồng ý. Mình cũng thấy nếu dùng 1 prompt làm hết thì rất khó debug khi cả classify lẫn answer đều sai.",
+        "created_at": "2026-07-30T11:20:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/chia-se/D005",
+    "created_at": "2026-07-30T10:30:00+07:00",
+    "tags": [
+      "prompt",
+      "guardrail",
+      "citation",
+      "best-practice"
+    ]
+  },
+  {
+    "source_id": "D006",
+    "channel": "chia-se",
+    "source_type": "community",
+    "title": "So sánh Gemini Flash vs GPT-4o Mini cho bài tập — nên dùng cái nào?",
+    "content": "Mình đã thử cả hai model cho bài lab buổi 7. Kết quả cá nhân: GPT-4o Mini nhanh hơn (~500ms vs ~800ms), chi phí tương đương. Gemini Flash cho output tiếng Việt tự nhiên hơn một chút, ít bị Eng-lish mixed. Với task classification đơn giản (intent, category) cả hai gần như bằng nhau. Với task cần reasoning dài hơn (ví dụ ReAct loop) thì GPT-4o Mini có xu hướng ít bị stuck hơn. Khuyến nghị: dùng GPT-4o Mini nếu latency quan trọng, Gemini Flash nếu cần output tiếng Việt mượt hơn.",
+    "comments": [
+      {
+        "comment_id": "D006-C01",
+        "author": "hv_quanganh",
+        "content": "Mình thêm: Gemini Flash có free tier rộng hơn nếu bạn đang test nhiều. GPT-4o Mini tốn token nhanh hơn khi prompt dài.",
+        "created_at": "2026-07-29T16:00:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/chia-se/D006",
+    "created_at": "2026-07-29T15:00:00+07:00",
+    "tags": [
+      "model",
+      "gemini",
+      "gpt-4o-mini",
+      "so-sánh",
+      "latency"
+    ]
+  },
+  {
+    "source_id": "D007",
+    "channel": "chia-se",
+    "source_type": "community",
+    "title": "Automation vs Augmentation — khi nào chọn cái nào?",
+    "content": "Framework mình dùng để quyết định mức automation: (1) Tính cost-of-error — nếu AI sai thì hậu quả nặng cỡ nào? (2) User có thể tự kiểm lại không? (3) Tần suất task — nếu xảy ra 100 lần/ngày, automation tiết kiệm thời gian nhiều hơn. Nguyên tắc: nếu cost-of-error cao (ví dụ: sai deadline, sai link quan trọng) → dùng Conditional Automation hoặc Human-in-the-loop. Nếu cost-of-error thấp và user tự sửa được (ví dụ: gợi ý từ khóa tìm kiếm) → có thể Full Automation. Sản phẩm của nhóm mình chọn Conditional vì citation sai có thể gây học viên lỡ deadline.",
     "comments": [],
-    "url": "https://discord.com/channels/example/D003",
-    "created_at": "2026-07-30T11:00:00+07:00",
-    "tags": ["automation", "product", "ai"]
+    "url": "https://discord.com/channels/1234567890/chia-se/D007",
+    "created_at": "2026-07-30T14:00:00+07:00",
+    "tags": [
+      "automation",
+      "augmentation",
+      "cost-of-error",
+      "product-design"
+    ]
+  },
+  {
+    "source_id": "D008",
+    "channel": "chia-se",
+    "source_type": "community",
+    "title": "Debug lỗi API key bị reject — 401 Unauthorized",
+    "content": "Mình gặp lỗi 401 khi gọi OpenAI API dù đã set key đúng. Nguyên nhân sau khi debug: (1) Dùng key của tổ chức (org key) nhưng không set OPENAI_ORG_ID → fix bằng cách thêm org ID vào header. (2) Key có prefix sk-proj- thay vì sk- → đây là project-scoped key, cần set model trong project settings. (3) Key chưa được activate (mới tạo account) → chờ 5-10 phút. Cách debug nhanh nhất: curl trực tiếp với key trước khi test trong code.",
+    "comments": [
+      {
+        "comment_id": "D008-C01",
+        "author": "hv_mai",
+        "content": "Cảm ơn! Mình cũng gặp case số 2. Thêm: nếu dùng Gemini thì key format là AIza..., khác hoàn toàn với OpenAI.",
+        "created_at": "2026-07-28T20:30:00+07:00"
+      },
+      {
+        "comment_id": "D008-C02",
+        "author": "hv_tuan",
+        "content": "Nên dùng python-dotenv để load key từ .env, tránh hardcode. Thêm .env vào .gitignore ngay từ đầu.",
+        "created_at": "2026-07-28T21:00:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/chia-se/D008",
+    "created_at": "2026-07-28T20:00:00+07:00",
+    "tags": [
+      "debug",
+      "api-key",
+      "openai",
+      "401",
+      "error"
+    ]
+  },
+  {
+    "source_id": "D009",
+    "channel": "chia-se",
+    "source_type": "community",
+    "title": "Cách viết AI Spec đạt điểm cao — tổng hợp từ rubric",
+    "content": "Đọc kỹ rubric thì thấy 3 điểm quan trọng nhất: (1) R1 Evidence — 15 điểm, cần chuẩn A hoặc B, phải có log đầy đủ, không chỉ nêu con số. (2) R2 Thiết kế — 15 điểm, phần nguyên tắc HAX/PAIR phải trỏ được vào chỗ cụ thể trong prototype (6/15 điểm). (3) R4 Kiểm thử — 15 điểm, golden set ≥20 case, ≥10 case từ chatlog thật. Sai lầm phổ biến: viết impact chung chung không có số đếm, không giữ ứng viên bị loại, xóa case fail trong kết quả eval. Lời khuyên: commit spec sớm trước deadline để TA có thể thấy timestamp.",
+    "comments": [
+      {
+        "comment_id": "D009-C01",
+        "author": "hv_linh",
+        "content": "Thêm: phần §8 Phân công phải có tên cụ thể người làm từng phần, không được để 'cả nhóm'.",
+        "created_at": "2026-07-30T18:00:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/chia-se/D009",
+    "created_at": "2026-07-30T17:00:00+07:00",
+    "tags": [
+      "spec",
+      "rubric",
+      "điểm",
+      "hackathon",
+      "tips"
+    ]
+  },
+  {
+    "source_id": "D010",
+    "channel": "chia-se",
+    "source_type": "community",
+    "title": "Perplexity AI vs ChatGPT Search — cái nào tốt hơn để tìm tài liệu kỹ thuật?",
+    "content": "Mình đã dùng cả hai trong 2 tuần qua để nghiên cứu cho project. Nhận xét: Perplexity AI tốt hơn khi: tìm paper/research cần citation nguồn chính xác, câu hỏi cần synthesis từ nhiều nguồn, muốn thấy nguồn ngay trong câu trả lời. ChatGPT Search tốt hơn khi: tìm documentation/API docs mới nhất, cần follow-up nhiều câu trong conversation, query bằng tiếng Việt (Perplexity đôi khi trả lời tiếng Anh). Kết luận: dùng Perplexity cho research, ChatGPT Search cho documentation lookup.",
+    "comments": [],
+    "url": "https://discord.com/channels/1234567890/chia-se/D010",
+    "created_at": "2026-07-29T09:00:00+07:00",
+    "tags": [
+      "perplexity",
+      "chatgpt",
+      "search",
+      "tool",
+      "so-sánh"
+    ]
+  },
+  {
+    "source_id": "D011",
+    "channel": "chia-se",
+    "source_type": "community",
+    "title": "Sentence Transformers cho tiếng Việt — model nào nên dùng?",
+    "content": "Mình đã test 3 model multilingual cho bài tập semantic search tiếng Việt:\n\n1. paraphrase-multilingual-MiniLM-L12-v2: ~120MB, chạy CPU nhanh (~200ms/query), cosine similarity tốt với câu tiếng Việt ngắn-trung. Khuyến nghị cho MVP.\n\n2. paraphrase-multilingual-mpnet-base-v2: ~1.1GB, chậm hơn 3x nhưng quality tốt hơn đáng kể với câu phức tạp.\n\n3. VinAI/phobert-base: 135MB, chuyên tiếng Việt, cần fine-tune thêm cho similarity task.\n\nKết luận: bắt đầu với MiniLM-L12, nếu cần quality cao hơn thì upgrade lên mpnet. Cài bằng: pip install sentence-transformers.",
+    "comments": [
+      {
+        "comment_id": "D011-C01",
+        "author": "hv_dung",
+        "content": "Đồng ý với MiniLM-L12 cho MVP. Mình cũng thử thêm BM25 hybrid search, combine 2 cái thì kết quả tốt hơn pure semantic nhiều.",
+        "created_at": "2026-07-30T21:00:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/chia-se/D011",
+    "created_at": "2026-07-30T20:00:00+07:00",
+    "tags": [
+      "sentence-transformers",
+      "semantic-search",
+      "tiếng-việt",
+      "model",
+      "nlp"
+    ]
+  },
+  {
+    "source_id": "D012",
+    "channel": "thong-bao",
+    "source_type": "official",
+    "title": "Checkpoint 2 — Artifact Cần Show Lúc 17:00",
+    "content": "Nhắc nhở CP2 (17:00 hôm nay — K4): Nhóm cần show được prototype Sketch/Mock: flow chính bấm đi hết được + có commit đầu trên repo. TA sẽ tích 2 ô: (1) flow chính bấm hết được, (2) repo có commit. Nhóm chưa có commit trên repo cần push ngay trước 17:00. Nếu kẹt kỹ thuật, gọi TA tại đây — CP2 là mốc hỗ trợ kỹ thuật.",
+    "comments": [
+      {
+        "comment_id": "D012-C01",
+        "author": "TA_Linh",
+        "content": "Prototype chưa cần chạy AI thật, Mock cũng được. Quan trọng là flow end-to-end bấm được.",
+        "created_at": "2026-07-31T08:00:00+07:00"
+      }
+    ],
+    "url": "https://discord.com/channels/1234567890/thong-bao/D012",
+    "created_at": "2026-07-31T07:30:00+07:00",
+    "tags": [
+      "checkpoint",
+      "CP2",
+      "prototype",
+      "deadline",
+      "hackathon"
+    ]
+  },
+  {
+    "source_id": "th_1532594503737806878",
+    "channel": "thong-bao",
+    "source_type": "official",
+    "title": "<@&1532594403699331185> hi",
+    "content": "<@&1532594403699331185> hi",
+    "comments": [],
+    "url": "https://discord.com/channels/1532588460328747250/1532588460857360428/1532594503737806878",
+    "created_at": "2026-07-31T03:43:23.920000+00:00",
+    "tags": []
+  },
+  {
+    "source_id": "th_1532595890135629885",
+    "channel": "thong-bao",
+    "source_type": "official",
+    "title": "<@&1532594403699331185> hi",
+    "content": "<@&1532594403699331185> hi",
+    "comments": [],
+    "url": "https://discord.com/channels/1532588460328747250/1532588460857360428/1532595890135629885",
+    "created_at": "2026-07-31T03:48:54.463000+00:00",
+    "tags": []
   }
 ]
