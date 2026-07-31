@@ -107,6 +107,8 @@ Mức nhắm tới: Mock/Working nhẹ.
 - Thật: snapshot JSON từ `Chia sẻ` và `Thông báo`, retriever, AI call quyết định answer/clarify/abstain, citation, trace, eval.
 - Mock: Discord API realtime, permission model, UI bot Discord thật.
 
+Architecture kỹ thuật: deterministic hybrid RAG với authority routing và citation verification. Không dùng LangGraph/multi-agent trong MVP vì workflow chính là hỏi đáp + retrieval + guardrail.
+
 ### Automation
 
 Mức: Conditional.
@@ -127,6 +129,24 @@ Lý do theo cost-of-error:
 | HAX G11 - Giải thích vì sao | Nếu answer, nêu nguồn/câu đoạn đúng; nếu abstain, nói lý do không đủ căn cứ |
 | PAIR - Feedback + Control | User có thể mở nguồn, hỏi tiếp hoặc báo citation sai |
 
+### §4c. Data Schema & Retrieval Policy
+
+Data schema dùng hai lớp:
+
+- `SourceDocument`: đơn vị nội dung gốc, gồm một announcement message hoặc một sharing thread hoàn chỉnh.
+- `Chunk`: đơn vị được embedding, retrieve và citation.
+
+`Chunk` phải có `chunk_kind`: `announcement`, `thread_post`, `thread_reply`, hoặc `thread_summary`. Mọi chunk giữ metadata để citation chính xác: `source_id`, `authority`, `guild_id`, `channel_id`, `thread_id`, `message_id`, `parent_message_id`, `external_urls`, `discord_deep_link`, `chunk_index`, `chunk_count`.
+
+Retrieval baseline:
+
+- Dense retrieval top 20.
+- BM25 top 20.
+- Fuse bằng Reciprocal Rank Fusion.
+- Giới hạn 2-3 chunks/thread.
+- Chọn 3-5 chunks cuối làm context.
+- Reranker là optional, chỉ thêm nếu eval cho thấy nguồn đúng có trong top 20 nhưng không lên top 3.
+
 ## §5. Kiểu Lỗi - 4 Lớp Chỗ Khó + Kịch Bản
 
 | Tình huống | Lớp | Hành vi mong muốn | Nguyên tắc |
@@ -139,6 +159,8 @@ Lý do theo cost-of-error:
 | Citation top 1 liên quan keyword nhưng không trả lời đúng câu hỏi | Domain | Không answer nếu score/evidence không đủ; hiện nguồn liên quan | G2 |
 | Nguồn official và community mâu thuẫn | Nguồn sự thật | Trình bày tách biệt, ưu tiên official | G11 |
 | LLM lỗi/timeout | Failure hệ thống | Fallback semantic/keyword top results, không generate | G8 |
+| User hỏi deadline, chỉ tìm thấy thread community nhắc một ngày cụ thể | Nguồn sự thật | `ABSTAIN`, reason `OFFICIAL_SOURCE_MISSING`, hiển thị community source với nhãn chưa chính thức | G2/G10 |
+| Answer có URL không xuất hiện trong retrieved source | Nguồn sự thật | Chặn answer, chuyển search fallback | G11 |
 
 ## §6. Bốn Đường Đi Của Trải Nghiệm
 
@@ -149,6 +171,7 @@ Lý do theo cost-of-error:
 - Correction: user báo "citation này không đúng" -> hệ thống cho feedback, chạy lại với nguồn bị loại trừ.
 - Ngoài phạm vi: user hỏi thông tin cá nhân/kênh private -> hệ thống từ chối.
 - Domain-specific: deadline/logistics chỉ được trả lời từ `Thông báo`/official source.
+- Citation verification fail: hệ thống không gửi câu trả lời tổng hợp, chuyển sang hiển thị top kết quả gần nhất kèm excerpt và deep link.
 
 ## §7. Kiểm Thử
 
@@ -161,6 +184,7 @@ Lý do theo cost-of-error:
 | Decision accuracy | Hệ thống chọn đúng answer/clarify/abstain theo expected behavior |
 | Groundedness | Mọi thông tin quan trọng trong answer trace được về nguồn |
 | Task completion | User/test case mở được đúng nguồn hoặc nhận đúng câu hỏi clarify/abstain |
+| Citation verification | `source_id`, external URL, deadline/ngày giờ và Discord deep link được kiểm tra bằng code trước khi trả lời |
 
 ### Golden Set
 
@@ -184,6 +208,7 @@ Chốt trước 23:59 N1, giữ nguyên sau khi chốt:
 - Citation precision >=90%.
 - Answer/Clarify/Abstain accuracy >=80%.
 - Điều kiện cứng: không có answer nào về deadline/logistics nếu citation không phải `Thông báo`/official.
+- Điều kiện cứng: nếu citation verification fail thì không trả câu trả lời tổng hợp, chỉ hiển thị search fallback.
 
 ### Kết Quả Các Lượt Chạy
 
