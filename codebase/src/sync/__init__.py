@@ -1,0 +1,2 @@
+"""Discord sync connector package."""
+

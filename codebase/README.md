@@ -112,6 +112,39 @@ python -m src.engine_cli "Deadline nộp AI Spec là khi nào?" --snapshot data\
 
 LLM chỉ được gọi sau retrieval/sufficiency gate. Nếu citation verification fail, engine không trả câu tổng hợp mà chuyển sang fallback.
 
+## Discord Sync Connector
+
+Connector Discord hiện chỉ làm nhiệm vụ lấy dữ liệu đã allowlist vào snapshot RAG. Nó không phải answer path và không gọi LLM để đọc Discord trực tiếp.
+
+1. Bật Developer Mode trong Discord, copy Server ID và Channel/Forum Channel ID cần sync.
+2. Copy `data/discord_scope.example.json` thành file cấu hình thật, ví dụ `data/discord_scope.local.json`.
+3. Sửa các `channel_id`, `course`, `category`, `forum_channel_name` theo server thật.
+4. Điền `.env`:
+
+```text
+DISCORD_BOT_TOKEN=...
+DISCORD_SERVER_ID=...
+DISCORD_SYNC_LIMIT=500
+```
+
+Chạy sync một hoặc nhiều channel allowlist:
+
+```powershell
+python -m src.discord_sync_cli --scope-config data\discord_scope.local.json --output data\discord_snapshot.json
+```
+
+Chỉ sync một channel cụ thể:
+
+```powershell
+python -m src.discord_sync_cli --scope-config data\discord_scope.local.json --output data\discord_snapshot.json --channel-id <DISCORD_CHANNEL_ID>
+```
+
+Sau khi sync, kiểm tra luồng RAG trên snapshot mới:
+
+```powershell
+python -m src.engine_cli "Link nộp lab ở đâu?" --snapshot data\discord_snapshot.json --embedding-provider openai --vector-store auto --use-llm
+```
+
 ## Chạy Golden Set
 
 ```powershell
@@ -125,6 +158,57 @@ Có thể thêm `--use-llm` và đổi `--embedding-provider openai` để chạ
 ```powershell
 python -m unittest discover -s tests
 ```
+
+## CP4 Direction - API Và Fresh-Index RAG
+
+Sau CP3, hướng triển khai tiếp theo là Fresh-Index RAG:
+
+- `Freshness layer`: sync dữ liệu từ channel/thread đã allowlist bằng snapshot, manual `Sync now`, scheduled sync hoặc Gateway event nếu kịp.
+- `RAG layer`: dữ liệu đã sync được normalize, chunk, embedding và upsert vào Qdrant. Đây là đường trả lời duy nhất.
+
+Điều hướng mặc định:
+
+- `Auto`: engine tự phân loại câu hỏi và route.
+- `Official`: chỉ dùng thông báo chính thức, phù hợp deadline/link Zoom/lịch/cách nộp/quy định.
+- `Sharing`: chỉ dùng thread chia sẻ, phù hợp câu hỏi dạng "có bài nào nói về..." hoặc cần gợi ý tài nguyên.
+- `Selected channel`: user chọn channel cụ thể, nhưng backend chỉ chấp nhận channel trong allowlist/admin-approved.
+
+Giá trị của RAG nằm rõ nhất ở `Sharing`: user có thể hỏi bằng nhu cầu mơ hồ hoặc keyword không trùng tiêu đề thread, engine vẫn semantic retrieve và đề xuất các thread liên quan. Với `Announcement`, freshness đến từ sync thường xuyên hoặc nút update trước khi hỏi. Nguồn mới vẫn phải được normalize/chunk/index/retrieve/verify trước khi answer.
+
+API dự kiến:
+
+- `POST /api/chat`: hỏi đáp chính cho UI/Discord bot.
+- `POST /api/retrieve`: debug retrieval/ranking.
+- `POST /api/sync/channel/{channel_id}`: sync một channel đã approve.
+- `POST /api/sync/thread/{thread_id}`: sync một thread cụ thể.
+- `POST /api/sync/selected-scope`: sync theo scope UI đang chọn.
+- `POST /api/sync/course/{course}`: sync các channel allowlist của một khóa.
+- `GET /api/discord/channels`: liệt kê channel bot thấy được sau khi lọc allowlist.
+
+Request `/api/chat` dự kiến nhận thêm scope:
+
+```json
+{
+  "question": "Workshop hôm nay có link Zoom chưa?",
+  "mode": "auto",
+  "scope": {
+    "course": "K4",
+    "category": "ly_thuyet",
+    "room": "D302",
+    "channel_ids": []
+  }
+}
+```
+
+Sync policy:
+
+- `thong-bao-chung`: manual `Sync now` + scheduled sync 1-3 phút/lần khi demo hoặc trước phiên học.
+- `ly-thuyet` / `Lec-D302`: scheduled sync 3-5 phút/lần.
+- `thuc-hanh-lab` / `Lab-D305`: scheduled sync 3-5 phút/lần.
+- `chia-se` / `venture-arena`: scheduled sync 10-15 phút/lần.
+- archived threads: reconciliation 6-24 giờ/lần.
+
+Discord connector nên có các thao tác tối thiểu: list allowed channels, fetch recent messages, list forum threads, fetch một thread cụ thể và sync selected scope. Không phụ thuộc vào Discord message search theo keyword; search thật nằm ở BM25 + embedding + Qdrant của hệ thống.
 
 ## Ghi Chú Deploy
 

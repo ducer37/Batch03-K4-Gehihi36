@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from .schemas import QueryAnalysis
+from .schemas import QueryAnalysis, QueryScope, UserMode
 from .text_utils import tokenize
 
 
@@ -21,6 +21,9 @@ DEADLINE_TERMS = {
     "quy",
     "định",
     "cách nộp",
+    "lab",
+    "checkpoint",
+    "cp",
 }
 OFFICIAL_LINK_TERMS = {"link", "đường", "url", "form", "slide", "bài giảng", "tài liệu"}
 OFFICIAL_ANNOUNCEMENT_TERMS = {
@@ -40,6 +43,10 @@ OFFICIAL_ANNOUNCEMENT_TERMS = {
     "địa điểm",
     "đăng ký",
     "chọn đề tài",
+    "hôm nay",
+    "tối nay",
+    "mới nhất",
+    "vừa đăng",
 }
 SHARING_TERMS = {
     "thread",
@@ -66,60 +73,122 @@ AMBIGUOUS_PATTERNS = [
     r"^bài .+ hôm trước( đâu)?\??$",
     r"^cái .+ hôm trước( đâu)?\??$",
 ]
+THREAD_SUMMARY_TERMS = {
+    "tóm tắt",
+    "summary",
+    "thread này",
+    "bài này",
+    "ý chính",
+    "nội dung chính",
+}
 
 
-def classify_query(query: str, *, thread_id: str | None = None) -> QueryAnalysis:
+def classify_query(
+    query: str,
+    *,
+    thread_id: str | None = None,
+    mode: UserMode = "auto",
+    scope: QueryScope | dict | None = None,
+) -> QueryAnalysis:
     normalized = query.strip().lower()
     tokens = set(tokenize(normalized))
+    query_scope = scope if isinstance(scope, QueryScope) else QueryScope.from_dict(scope)
+    if thread_id and not query_scope.thread_id:
+        query_scope.thread_id = thread_id
 
     if _contains_any(normalized, OUT_OF_SCOPE_TERMS):
-        return QueryAnalysis(query=query, intent="out_of_scope")
+        return QueryAnalysis(
+            query=query,
+            intent="out_of_scope",
+            route="out_of_scope",
+            mode=mode,
+            scope=query_scope,
+        )
 
-    if thread_id or ("tóm tắt" in normalized and "thread" in normalized):
+    if query_scope.thread_id and _is_thread_summary_request(normalized):
         return QueryAnalysis(
             query=query,
             intent="summarize_thread",
+            route="thread_summary",
+            mode=mode,
             source_kind="sharing_thread",
-            thread_id=thread_id,
+            thread_id=query_scope.thread_id,
+            scope=query_scope,
         )
+
+    if mode == "official":
+        return _official_analysis(query, mode, query_scope, normalized)
+
+    if mode == "sharing":
+        return _sharing_analysis(query, mode, query_scope)
+
+    if mode == "selected_channel":
+        if _contains_any(normalized, DEADLINE_TERMS | OFFICIAL_ANNOUNCEMENT_TERMS | OFFICIAL_LINK_TERMS):
+            return _official_analysis(query, mode, query_scope, normalized)
+        return _sharing_analysis(query, mode, query_scope)
 
     if _is_ambiguous(normalized, tokens):
         return QueryAnalysis(
             query=query,
             intent="ambiguous",
+            route="ambiguous",
+            mode=mode,
+            scope=query_scope,
             clarify_question="Bạn muốn tìm thread Chia sẻ, link bài học, hay deadline/thông báo chính thức?",
         )
 
     if _contains_any(normalized, DEADLINE_TERMS | OFFICIAL_ANNOUNCEMENT_TERMS):
-        return QueryAnalysis(
-            query=query,
-            intent="find_deadline",
-            required_authority="official",
-            source_kind="announcement",
-        )
+        return _official_analysis(query, mode, query_scope, normalized)
 
     if _contains_any(normalized, SHARING_TERMS):
-        return QueryAnalysis(
-            query=query,
-            intent="find_sharing_thread",
-            preferred_authority="community",
-            source_kind="sharing_thread",
-        )
+        return _sharing_analysis(query, mode, query_scope)
 
     if _contains_any(normalized, OFFICIAL_LINK_TERMS):
-        return QueryAnalysis(
-            query=query,
-            intent="find_official_link",
-            required_authority="official",
-            source_kind="announcement",
-        )
+        return _official_analysis(query, mode, query_scope, normalized)
 
+    return _sharing_analysis(query, mode, query_scope)
+
+
+def _official_analysis(query: str, mode: UserMode, scope: QueryScope, normalized: str) -> QueryAnalysis:
+    intent = "find_official_link" if _contains_any(normalized, OFFICIAL_LINK_TERMS) else "find_deadline"
+    return QueryAnalysis(
+        query=query,
+        intent=intent,
+        route="official",
+        mode=mode,
+        required_authority="official",
+        source_kind="announcement",
+        scope=scope,
+        clarify_question=_official_clarify_question(query, scope),
+    )
+
+
+def _sharing_analysis(query: str, mode: UserMode, scope: QueryScope) -> QueryAnalysis:
     return QueryAnalysis(
         query=query,
         intent="find_sharing_thread",
+        route="sharing_discovery",
+        mode=mode,
         preferred_authority="community",
         source_kind="sharing_thread",
+        scope=scope,
     )
+
+
+def _official_clarify_question(query: str, scope: QueryScope) -> str | None:
+    normalized = query.lower()
+    high_scope_terms = {"lab", "nộp lab", "thực hành", "lý thuyết", "link nộp", "lớp", "lop"}
+    if scope.channel_ids or scope.thread_id:
+        return None
+    if scope.course and scope.category and scope.class_name:
+        return None
+    if _contains_any(normalized, high_scope_terms):
+        return "Bạn đang hỏi cho khóa, mục và lớp nào? Ví dụ: Khóa 3, Thực hành, Lớp AI01."
+    return None
+
+
+def _is_thread_summary_request(text: str) -> bool:
+    return _contains_any(text, THREAD_SUMMARY_TERMS)
 
 
 def _contains_any(text: str, terms: set[str]) -> bool:

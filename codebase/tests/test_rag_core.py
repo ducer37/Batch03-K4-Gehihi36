@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -46,6 +48,53 @@ class RagCoreTest(unittest.TestCase):
         self.assertGreaterEqual(len(results), 1)
         self.assertEqual(results[0].chunk.source_id, "D002")
         self.assertEqual(results[0].chunk.authority, "community")
+
+
+    def test_scope_filters_for_forum_post_class(self) -> None:
+        snapshot = [
+            {
+                "source_id": "K3-AI01-LAB",
+                "channel": "Thuc hanh",
+                "channel_id": "forum-practice",
+                "source_kind": "announcement",
+                "authority": "official",
+                "title": "Lop AI01 - lab",
+                "content": "Link nop lab AI01 la https://example.com/ai01",
+                "course": "K3",
+                "category": "thuc_hanh",
+                "forum_channel_name": "Thuc hanh",
+                "class_name": "AI01",
+                "url": "https://discord.com/channels/guild/forum-practice/thread-ai01",
+            },
+            {
+                "source_id": "K3-AI02-LAB",
+                "channel": "Thuc hanh",
+                "channel_id": "forum-practice",
+                "source_kind": "announcement",
+                "authority": "official",
+                "title": "Lop AI02 - lab",
+                "content": "Link nop lab AI02 la https://example.com/ai02",
+                "course": "K3",
+                "category": "thuc_hanh",
+                "forum_channel_name": "Thuc hanh",
+                "class_name": "AI02",
+                "url": "https://discord.com/channels/guild/forum-practice/thread-ai02",
+            },
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot_path = Path(directory) / "snapshot.json"
+            snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+            retriever = HybridRetriever.from_snapshot(snapshot_path, embedding_model=HashingEmbeddingModel())
+
+        results = retriever.retrieve(
+            "link nop lab",
+            required_authority="official",
+            source_kind="announcement",
+            scope_filters={"course": "K3", "category": "thuc_hanh", "class_name": "AI01"},
+        )
+
+        self.assertGreaterEqual(len(results), 1)
+        self.assertTrue(all(item.chunk.metadata.get("class_name") == "AI01" for item in results))
 
 
 if __name__ == "__main__":

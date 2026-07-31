@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import json
 import os
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 
 from ..core.schemas import Chunk
 from .embeddings import EmbeddingModel
+from .qdrant_http import QdrantHttpClient, QdrantRequestError
 
 
 @dataclass(slots=True)
@@ -39,6 +37,7 @@ class QdrantDenseIndex:
         self.chunks = chunks
         self.model = model
         self.config = config
+        self.http = QdrantHttpClient(config.url, config.api_key, config.timeout_seconds)
         self.vectors = model.encode([chunk.embedding_text for chunk in chunks], is_query=False)
         if self.vectors:
             self.config.vector_size = len(self.vectors[0])
@@ -85,10 +84,10 @@ class QdrantDenseIndex:
                     "Qdrant collection vector size mismatch: "
                     f"expected {self.config.vector_size}, found {vector_size}. "
                     "Use a new QDRANT_COLLECTION or recreate the collection."
-                )
+            )
             return
-        except RuntimeError as exc:
-            if "HTTP Error 404" not in str(exc):
+        except QdrantRequestError as exc:
+            if exc.status_code != 404:
                 raise
 
         body = {
@@ -131,30 +130,7 @@ class QdrantDenseIndex:
         self._request("PUT", f"/collections/{self.config.collection}/points?wait=true", {"points": points})
 
     def _request(self, method: str, path: str, body: dict | None = None) -> dict:
-        request = urllib.request.Request(
-            f"{self.config.url}{path}",
-            data=json.dumps(body).encode("utf-8") if body is not None else None,
-            headers=self._headers(),
-            method=method,
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:
-                raw = response.read().decode("utf-8")
-                return json.loads(raw) if raw else {}
-        except urllib.error.HTTPError as exc:
-            try:
-                detail = exc.read().decode("utf-8")
-            except OSError:
-                detail = str(exc)
-            raise RuntimeError(f"Qdrant request failed: {method} {path}: HTTP {exc.code}: {detail}") from exc
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise RuntimeError(f"Qdrant request failed: {method} {path}: {exc}") from exc
-
-    def _headers(self) -> dict[str, str]:
-        headers = {"Content-Type": "application/json"}
-        if self.config.api_key:
-            headers["api-key"] = self.config.api_key
-        return headers
+        return self.http.request(method, path, body)
 
 
 def _extract_vector_size(collection_response: dict) -> int | None:

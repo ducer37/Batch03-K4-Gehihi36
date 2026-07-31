@@ -107,6 +107,13 @@ def result_card(item: RetrievedChunk) -> dict[str, Any]:
         "excerpt": chunk.display_text[:300],
         "discord_deep_link": chunk.discord_deep_link,
         "external_urls": chunk.external_urls,
+        "scope": {
+            "course": chunk.metadata.get("course"),
+            "category": chunk.metadata.get("category"),
+            "forum_channel_name": chunk.metadata.get("forum_channel_name"),
+            "class_name": chunk.metadata.get("class_name"),
+            "room": chunk.metadata.get("room"),
+        },
         "score": item.score,
     }
 

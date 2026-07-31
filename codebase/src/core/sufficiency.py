@@ -66,6 +66,9 @@ class SufficiencyGate:
                 message="Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.",
             )
 
+        if analysis.route == "thread_summary" and analysis.thread_id:
+            return SufficiencyResult(can_answer=True)
+
         if not has_direct_overlap(analysis.query, retrieved):
             return SufficiencyResult(
                 can_answer=False,

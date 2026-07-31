@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from .core.env import load_dotenv_if_available
+from .core.scope import ScopeRegistry
 from .engine import RagEngine
 from .llm.interfaces import LLMGenerationError
 from .llm.openai_compatible import OpenAICompatibleGenerator
@@ -40,6 +41,20 @@ def main() -> None:
         help="Deprecated alias for --embedding-provider hashing-test.",
     )
     parser.add_argument("--use-llm", action="store_true", help="Use OPENAI-compatible LLM generation.")
+    parser.add_argument(
+        "--mode",
+        choices=["auto", "official", "sharing", "selected_channel"],
+        default="auto",
+        help="Route override for the AI core.",
+    )
+    parser.add_argument("--course", help="Optional scope hint, for example K3 or K4.")
+    parser.add_argument("--category", help="Optional scope hint, for example ly_thuyet or thuc_hanh.")
+    parser.add_argument("--forum-channel-name", help="Optional Discord forum channel name, for example Ly thuyet.")
+    parser.add_argument("--class-name", help="Optional forum post/class name, for example AI01.")
+    parser.add_argument("--class-type", help="Deprecated alias for --category.")
+    parser.add_argument("--channel-id", action="append", dest="channel_ids", help="Allowed channel id to restrict search.")
+    parser.add_argument("--thread-id", help="Specific thread id for thread summary/follow-up.")
+    parser.add_argument("--scope-config", help="Optional JSON file with allowed Discord scopes/channels.")
     args = parser.parse_args()
 
     embedding_provider: EmbeddingProvider = "hashing-test" if args.local_embeddings else args.embedding_provider
@@ -55,8 +70,21 @@ def main() -> None:
     except LLMGenerationError as exc:
         raise SystemExit(f"Cannot enable --use-llm: {exc}") from exc
 
-    engine = RagEngine(retriever, trace_path=args.trace, grounded_generator=generator)
-    response = engine.handle_query(args.query)
+    engine = RagEngine(
+        retriever,
+        trace_path=args.trace,
+        grounded_generator=generator,
+        scope_registry=ScopeRegistry.from_file(args.scope_config),
+    )
+    scope = {
+        "course": args.course,
+        "category": args.category or args.class_type,
+        "forum_channel_name": args.forum_channel_name,
+        "class_name": args.class_name,
+        "channel_ids": args.channel_ids or [],
+        "thread_id": args.thread_id,
+    }
+    response = engine.handle_query(args.query, mode=args.mode, scope=scope, thread_id=args.thread_id)
     print(json.dumps(response.to_dict(), ensure_ascii=False, indent=2))
 
 

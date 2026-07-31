@@ -1,71 +1,83 @@
 export type Decision = "ANSWER" | "CLARIFY" | "ABSTAIN";
-export type Authority = "Official" | "Community";
+export type Authority = "official" | "community";
+export type SourceKind = "announcement" | "sharing_thread";
 export type ChunkKind = "announcement" | "thread_post" | "thread_reply" | "thread_summary";
-export type InspectorTab = "sources" | "trace" | "metrics";
-export type RouteMode = "auto" | "official" | "community";
-export type StepStatus = "pending" | "running" | "passed" | "blocked";
+export type SourceMode = "auto" | "official" | "sharing";
+export type SyncStatus = "fresh" | "stale" | "syncing" | "failed" | "not_configured";
+export type InspectorTab = "retrieval" | "citations" | "metrics";
+
+export interface Scope {
+  course: string;
+  category: string;
+  forum_channel_name: string;
+  class_name: string;
+}
 
 export interface Citation {
-  id: string;
-  label: string;
-  sourceId: string;
-  quote: string;
-}
-
-export interface SourceChunk {
-  id: string;
+  source_id?: string;
+  chunk_id?: string;
+  chunk_kind?: ChunkKind;
   title: string;
   authority: Authority;
-  chunkKind: ChunkKind;
-  score: number;
-  excerpt: string;
-  discordUrl: string;
-  externalUrls?: string[];
-  used: boolean;
-  warnForDeadline?: boolean;
+  source_kind?: SourceKind;
+  discord_deep_link: string;
+  external_urls: string[];
 }
 
-export interface TraceStep {
-  name: string;
-  status: StepStatus;
-  detail: string;
+export interface RetrievalResult {
+  id: string;
+  title: string;
+  excerpt: string;
+  score: number;
+  authority: Authority;
+  source_kind: SourceKind;
+  chunk_kind: ChunkKind;
+  scope: Scope;
 }
 
 export interface Metrics {
-  tokenInput: number;
-  tokenOutput: number;
-  estimatedCost: string;
-  latencyTotal: string;
-  retrievalLatency: string;
-  llmLatency: string;
-  citationStatus: string;
-  modelName: string;
-  embeddingMode: string;
+  input_tokens: number;
+  output_tokens: number;
+  estimated_cost_usd: number;
+  retrieval_latency_ms: number;
+  generation_latency_ms: number;
+  total_latency_ms: number;
+  sync_status: SyncStatus;
+  route?: string;
+  mode?: string;
+  resolved_channel_ids?: string[];
+  resolved_scope_filters?: Record<string, string>;
 }
 
-export interface EngineCase {
+export interface FreshIndexResponse {
   id: string;
   query: string;
   title: string;
   timestamp: string;
   decision: Decision;
   answer: string;
+  reason_code: string;
   citations: Citation[];
-  sources: SourceChunk[];
-  trace: TraceStep[];
-  telemetry: {
-    intent: string;
-    requiredAuthority: string;
-    preferredAuthority: string;
-    decision: Decision;
-    reasonCode: string;
-    selectedChunkIds: string[];
-  };
+  results: RetrievalResult[];
   metrics: Metrics;
+  citation_verification: "passed" | "failed" | "not_required";
+  fallback_results?: RetrievalResult[];
 }
 
-export interface ChatSession extends EngineCase {
-  streamedAnswer: string;
-  isStreaming?: boolean;
-  isError?: boolean;
+export interface ChatSession extends FreshIndexResponse {
+  streamed_answer: string;
+  is_streaming?: boolean;
+  trace_steps?: StreamStep[];
+}
+
+export interface SyncSummary {
+  last_synced: string;
+  indexed_documents: number;
+  indexed_chunks: number;
+  status: SyncStatus;
+}
+
+export interface StreamStep {
+  label: string;
+  detail: string;
 }

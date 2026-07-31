@@ -6,6 +6,14 @@
 # Local .env loading for development.
 python-dotenv>=1.0.1
 
+# Discord sync connector. Required only when running `python -m src.discord_sync_cli`
+# or a Discord bot command that crawls/syncs messages into the RAG snapshot.
+discord.py>=2.4.0
+
+# Backend API for frontend integration.
+fastapi>=0.115.0
+uvicorn>=0.30.0
+
 # Optional local embedding path. Not needed for OpenAI embedding or Qdrant deploy.
 # Uncomment only if the team intentionally wants to run intfloat/multilingual-e5-base locally.
 # sentence-transformers>=3.0.0

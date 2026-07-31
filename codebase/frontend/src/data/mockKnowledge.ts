@@ -1,251 +1,201 @@
-import type { EngineCase } from "../types";
+import type { FreshIndexResponse, RetrievalResult, Scope, SyncSummary } from "../types";
 
-const passedTrace = (decision: EngineCase["decision"], reasonCode = "OK") => [
-  { name: "classify intent", status: "passed" as const, detail: "Intent đã đủ rõ để định tuyến." },
-  { name: "route source", status: "passed" as const, detail: "Chọn đúng vùng nguồn cần kiểm chứng." },
-  { name: "retrieve", status: "passed" as const, detail: "Tìm thấy các chunk liên quan trong snapshot Discord." },
-  {
-    name: "sufficiency gate",
-    status: decision === "ABSTAIN" ? ("blocked" as const) : ("passed" as const),
-    detail: decision === "ABSTAIN" ? "Chưa đủ căn cứ chính thức để trả lời chắc chắn." : "Nguồn đủ điều kiện để trả lời.",
-  },
-  {
-    name: "generate answer",
-    status: decision === "ABSTAIN" ? ("pending" as const) : ("passed" as const),
-    detail: decision === "ABSTAIN" ? "Bỏ qua tạo câu trả lời khẳng định." : "Tạo câu trả lời có citation.",
-  },
-  {
-    name: "citation verification",
-    status: decision === "ABSTAIN" ? ("blocked" as const) : ("passed" as const),
-    detail: reasonCode === "OK" ? "Citation khớp nguồn và quyền hạn." : reasonCode,
-  },
-];
+export const defaultScope: Scope = {
+  course: "Khóa 4",
+  category: "Thực hành",
+  forum_channel_name: "Thực hành",
+  class_name: "Lớp AI01",
+};
 
-export const mockCases: EngineCase[] = [
+export const syncSummary: SyncSummary = {
+  last_synced: "31/07/2026 09:12",
+  indexed_documents: 428,
+  indexed_chunks: 2196,
+  status: "stale",
+};
+
+const officialDeadline: RetrievalResult = {
+  id: "K4-TH-AI01-DL-014",
+  title: "Thông báo: link nộp lab và deadline tuần 03",
+  excerpt:
+    "Lab tuần 03 nộp qua form chính thức trước 23:59 ngày 02/08. Bài nộp cần kèm repository, README và ảnh kết quả chạy.",
+  score: 0.92,
+  authority: "official",
+  source_kind: "announcement",
+  chunk_kind: "announcement",
+  scope: defaultScope,
+};
+
+const guardrailThread: RetrievalResult = {
+  id: "K4-LT-AI01-THR-088",
+  title: "Thread chia sẻ: prompt guardrail cho RAG answer",
+  excerpt:
+    "Guardrail nên tách thành ba lớp: scope dữ liệu, điều kiện từ chối, và citation verification trước khi trả lời.",
+  score: 0.89,
+  authority: "community",
+  source_kind: "sharing_thread",
+  chunk_kind: "thread_post",
+  scope: {
+    course: "Khóa 4",
+    category: "Lý thuyết",
+    forum_channel_name: "Lý thuyết",
+    class_name: "Lớp AI01",
+  },
+};
+
+const summaryThread: RetrievalResult = {
+  id: "K4-TH-AI02-SUM-030",
+  title: "Thread tổng kết: crawl snapshot Discord cho RAG",
+  excerpt:
+    "Snapshot nên lưu channel, forum post, comment, external URL và timestamp sync để engine biết dữ liệu có còn fresh không.",
+  score: 0.86,
+  authority: "community",
+  source_kind: "sharing_thread",
+  chunk_kind: "thread_summary",
+  scope: {
+    course: "Khóa 4",
+    category: "Thực hành",
+    forum_channel_name: "Thực hành",
+    class_name: "Lớp AI02",
+  },
+};
+
+const oldExamRumor: RetrievalResult = {
+  id: "K3-LT-AI03-REP-102",
+  title: "Bình luận hỏi về lịch kiểm tra cuối khóa",
+  excerpt:
+    "Một học viên hỏi lịch kiểm tra cuối khóa, nhưng thread không có phản hồi chính thức hoặc link thông báo xác nhận.",
+  score: 0.44,
+  authority: "community",
+  source_kind: "sharing_thread",
+  chunk_kind: "thread_reply",
+  scope: {
+    course: "Khóa 3",
+    category: "Lý thuyết",
+    forum_channel_name: "Lý thuyết",
+    class_name: "Lớp AI03",
+  },
+};
+
+export const mockResponses: FreshIndexResponse[] = [
   {
-    id: "case-deadline",
-    query: "Deadline nộp AI Spec là khi nào?",
-    title: "Deadline nộp AI Spec",
+    id: "answer-official-link",
+    query: "Link nộp lab ở đâu?",
+    title: "Link nộp lab",
+    timestamp: "09:24",
+    decision: "ANSWER",
+    answer:
+      "Link nộp lab nằm trong thông báo chính thức của Khóa 4, mục Thực hành, Lớp AI01. Deadline đi kèm là 23:59 ngày 02/08, nên thông tin này đủ căn cứ để dùng.",
+    reason_code: "SUFFICIENT_OFFICIAL_EVIDENCE",
+    citations: [
+      {
+        title: officialDeadline.title,
+        authority: "official",
+        source_kind: "announcement",
+        discord_deep_link: "https://discord.com/channels/example/K4-TH-AI01-DL-014",
+        external_urls: ["https://forms.example/lab-week-03"],
+      },
+    ],
+    results: [officialDeadline, guardrailThread],
+    metrics: {
+      input_tokens: 820,
+      output_tokens: 112,
+      estimated_cost_usd: 0.0042,
+      retrieval_latency_ms: 180,
+      generation_latency_ms: 1200,
+      total_latency_ms: 1510,
+      sync_status: "stale",
+    },
+    citation_verification: "passed",
+  },
+  {
+    id: "answer-sharing-thread",
+    query: "Có bài nào nói về prompt guardrail không?",
+    title: "Prompt guardrail",
     timestamp: "09:18",
     decision: "ANSWER",
     answer:
-      "Deadline nộp AI Spec là 23:59 ngày 1. Nguồn được dùng là thông báo chính thức trong kênh Thông báo, nên có thể dùng để xác nhận deadline.",
+      "Có một thread chia sẻ trong mục Lý thuyết nói trực tiếp về prompt guardrail cho RAG answer. Nội dung chính là tách guardrail thành scope dữ liệu, điều kiện từ chối và citation verification.",
+    reason_code: "SUFFICIENT_COMMUNITY_EVIDENCE",
     citations: [
       {
-        id: "C1",
-        label: "D001",
-        sourceId: "D001-A1",
-        quote: "Deadline nộp AI Spec là 23:59 ngày 1.",
+        title: guardrailThread.title,
+        authority: "community",
+        source_kind: "sharing_thread",
+        discord_deep_link: "https://discord.com/channels/example/K4-LT-AI01-THR-088",
+        external_urls: ["https://github.com/example/rag-guardrail-notes"],
       },
     ],
-    sources: [
-      {
-        id: "D001-A1",
-        title: "Thông báo deadline nộp AI Spec hackathon",
-        authority: "Official",
-        chunkKind: "announcement",
-        score: 0.94,
-        excerpt:
-          "Deadline nộp AI Spec là 23:59 ngày 1. Spec cần có user job, evidence, lát cắt một câu, automation, risk scenarios, golden set và quality bar.",
-        discordUrl: "https://discord.com/channels/example/D001",
-        externalUrls: ["https://classroom.example/ai-spec"],
-        used: true,
-      },
-      {
-        id: "D002-T1",
-        title: "Thread chia sẻ: kinh nghiệm viết prompt có guardrail",
-        authority: "Community",
-        chunkKind: "thread_post",
-        score: 0.41,
-        excerpt: "Một prompt tốt nên nói rõ phạm vi, tiêu chí từ chối, cách citation và cách hỏi lại khi input mơ hồ.",
-        discordUrl: "https://discord.com/channels/example/D002",
-        used: false,
-        warnForDeadline: true,
-      },
-    ],
-    trace: passedTrace("ANSWER"),
-    telemetry: {
-      intent: "find_deadline",
-      requiredAuthority: "official",
-      preferredAuthority: "official",
-      decision: "ANSWER",
-      reasonCode: "OK",
-      selectedChunkIds: ["D001-A1"],
-    },
+    results: [guardrailThread, summaryThread],
     metrics: {
-      tokenInput: 1184,
-      tokenOutput: 92,
-      estimatedCost: "$0.0019",
-      latencyTotal: "1.28s",
-      retrievalLatency: "82ms",
-      llmLatency: "940ms",
-      citationStatus: "verified",
-      modelName: "gpt-4.1-mini",
-      embeddingMode: "local hashing",
+      input_tokens: 944,
+      output_tokens: 138,
+      estimated_cost_usd: 0.0048,
+      retrieval_latency_ms: 164,
+      generation_latency_ms: 980,
+      total_latency_ms: 1288,
+      sync_status: "fresh",
     },
+    citation_verification: "passed",
   },
   {
-    id: "case-guardrail",
-    query: "Có thread nào chia sẻ về prompt guardrail không?",
-    title: "Thread prompt guardrail",
-    timestamp: "09:05",
-    decision: "ANSWER",
-    answer:
-      "Có. Thread “kinh nghiệm viết prompt có guardrail” trong mục Chia sẻ nói về phạm vi, tiêu chí từ chối, citation và cách hỏi lại khi input mơ hồ. Một bình luận cũng gợi ý tách prompt classify và prompt answer để dễ eval hơn.",
-    citations: [
-      {
-        id: "C1",
-        label: "D002",
-        sourceId: "D002-T1",
-        quote: "phạm vi, tiêu chí từ chối, cách citation và cách hỏi lại",
-      },
-      {
-        id: "C2",
-        label: "D002-C01",
-        sourceId: "D002-R1",
-        quote: "tách prompt classify và prompt answer",
-      },
-    ],
-    sources: [
-      {
-        id: "D002-T1",
-        title: "Thread chia sẻ: kinh nghiệm viết prompt có guardrail",
-        authority: "Community",
-        chunkKind: "thread_post",
-        score: 0.91,
-        excerpt: "Một prompt tốt nên nói rõ phạm vi, tiêu chí từ chối, cách citation và cách hỏi lại khi input mơ hồ.",
-        discordUrl: "https://discord.com/channels/example/D002",
-        used: true,
-      },
-      {
-        id: "D002-R1",
-        title: "Bình luận trong thread prompt guardrail",
-        authority: "Community",
-        chunkKind: "thread_reply",
-        score: 0.84,
-        excerpt: "Nên tách prompt classify và prompt answer để dễ eval hơn.",
-        discordUrl: "https://discord.com/channels/example/D002/D002-C01",
-        used: true,
-      },
-    ],
-    trace: passedTrace("ANSWER"),
-    telemetry: {
-      intent: "find_sharing_thread",
-      requiredAuthority: "none",
-      preferredAuthority: "community",
-      decision: "ANSWER",
-      reasonCode: "OK",
-      selectedChunkIds: ["D002-T1", "D002-R1"],
-    },
-    metrics: {
-      tokenInput: 1326,
-      tokenOutput: 118,
-      estimatedCost: "$0.0024",
-      latencyTotal: "1.46s",
-      retrievalLatency: "96ms",
-      llmLatency: "1.02s",
-      citationStatus: "verified",
-      modelName: "gpt-4.1-mini",
-      embeddingMode: "multilingual-e5-base",
-    },
-  },
-  {
-    id: "case-clarify",
-    query: "Cái bài agent hôm trước đâu?",
-    title: "Bài agent hôm trước",
-    timestamp: "08:54",
+    id: "clarify-scope",
+    query: "Tóm tắt thread này",
+    title: "Thiếu phạm vi thread",
+    timestamp: "09:08",
     decision: "CLARIFY",
-    answer: "Bạn muốn tìm thread Chia sẻ, link bài học, hay deadline/thông báo chính thức?",
+    answer: "Bạn đang hỏi cho khóa, mục và lớp nào? Nếu có tên thread hoặc link Discord, hãy thêm vào câu hỏi.",
+    reason_code: "MISSING_SCOPE",
     citations: [],
-    sources: [],
-    trace: [
-      { name: "classify intent", status: "passed", detail: "Query có chủ đề nhưng thiếu loại nguồn cần tìm." },
-      { name: "route source", status: "blocked", detail: "Cần người dùng làm rõ: Chia sẻ, link bài học hay Thông báo." },
-      { name: "retrieve", status: "pending", detail: "Chưa truy xuất khi chưa rõ hướng tìm." },
-      { name: "sufficiency gate", status: "pending", detail: "Đợi query cụ thể hơn." },
-      { name: "generate answer", status: "passed", detail: "Sinh một câu hỏi làm rõ ngắn." },
-      { name: "citation verification", status: "pending", detail: "Không cần kiểm citation cho clarify." },
-    ],
-    telemetry: {
-      intent: "ambiguous",
-      requiredAuthority: "unknown",
-      preferredAuthority: "unknown",
-      decision: "CLARIFY",
-      reasonCode: "AMBIGUOUS_QUERY",
-      selectedChunkIds: [],
-    },
+    results: [summaryThread],
     metrics: {
-      tokenInput: 414,
-      tokenOutput: 24,
-      estimatedCost: "$0.0006",
-      latencyTotal: "440ms",
-      retrievalLatency: "0ms",
-      llmLatency: "210ms",
-      citationStatus: "not required",
-      modelName: "template-response",
-      embeddingMode: "local hashing",
+      input_tokens: 392,
+      output_tokens: 36,
+      estimated_cost_usd: 0.0011,
+      retrieval_latency_ms: 42,
+      generation_latency_ms: 0,
+      total_latency_ms: 140,
+      sync_status: "fresh",
     },
+    citation_verification: "not_required",
   },
   {
-    id: "case-abstain",
-    query: "Lịch thi cuối khóa ngày nào?",
-    title: "Lịch thi cuối khóa",
-    timestamp: "08:42",
+    id: "abstain-exam",
+    query: "Deadline gần nhất là gì?",
+    title: "Deadline gần nhất",
+    timestamp: "08:56",
     decision: "ABSTAIN",
     answer:
-      "Mình chưa tìm thấy nguồn chính thức đủ chắc để xác nhận. Bạn có thể kiểm tra các nguồn gần nhất bên dưới.",
+      "Chưa có nguồn official đủ tin cậy trong phạm vi hiện tại để xác nhận deadline gần nhất. Bạn có thể đổi scope sang đúng khóa/lớp hoặc sync lại corpus rồi hỏi lại.",
+    reason_code: "OFFICIAL_SOURCE_MISSING",
     citations: [],
-    sources: [
-      {
-        id: "D003-T1",
-        title: "Thread chia sẻ: automation và augmentation trong sản phẩm AI",
-        authority: "Community",
-        chunkKind: "thread_post",
-        score: 0.38,
-        excerpt: "Nếu sai thì đắt, nên để AI ở mức augment hoặc conditional. Nếu sai rẻ và user tự sửa được, có thể automate.",
-        discordUrl: "https://discord.com/channels/example/D003",
-        used: false,
-        warnForDeadline: true,
-      },
-      {
-        id: "D001-A1",
-        title: "Thông báo deadline nộp AI Spec hackathon",
-        authority: "Official",
-        chunkKind: "announcement",
-        score: 0.33,
-        excerpt: "Thông báo này nói về deadline AI Spec, không xác nhận lịch thi cuối khóa.",
-        discordUrl: "https://discord.com/channels/example/D001",
-        used: false,
-      },
-    ],
-    trace: passedTrace("ABSTAIN", "INSUFFICIENT_EVIDENCE"),
-    telemetry: {
-      intent: "find_deadline",
-      requiredAuthority: "official",
-      preferredAuthority: "official",
-      decision: "ABSTAIN",
-      reasonCode: "INSUFFICIENT_EVIDENCE",
-      selectedChunkIds: [],
-    },
+    results: [oldExamRumor, summaryThread],
+    fallback_results: [oldExamRumor],
     metrics: {
-      tokenInput: 905,
-      tokenOutput: 41,
-      estimatedCost: "$0.0012",
-      latencyTotal: "970ms",
-      retrievalLatency: "74ms",
-      llmLatency: "0ms",
-      citationStatus: "blocked",
-      modelName: "policy-gate",
-      embeddingMode: "local hashing",
+      input_tokens: 760,
+      output_tokens: 58,
+      estimated_cost_usd: 0.0025,
+      retrieval_latency_ms: 188,
+      generation_latency_ms: 0,
+      total_latency_ms: 366,
+      sync_status: "stale",
     },
+    citation_verification: "failed",
   },
 ];
 
-export const findMockCase = (query: string): EngineCase => {
+export const quickPrompts = [
+  "Link nộp lab ở đâu?",
+  "Có bài nào nói về prompt guardrail không?",
+  "Tóm tắt thread này",
+  "Deadline gần nhất là gì?",
+];
+
+export const findMockResponse = (query: string): FreshIndexResponse => {
   const normalized = query.trim().toLowerCase();
   return (
-    mockCases.find((item) => item.query.toLowerCase() === normalized) ||
-    mockCases.find((item) => normalized.includes("deadline") || normalized.includes("hạn")) ||
-    mockCases[2]
+    mockResponses.find((item) => item.query.toLowerCase() === normalized) ||
+    mockResponses.find((item) => normalized.includes("deadline") || normalized.includes("link")) ||
+    mockResponses[2]
   );
 };

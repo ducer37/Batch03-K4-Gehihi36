@@ -129,10 +129,29 @@ def _make_chunks(
                 created_at=document.created_at,
                 chunk_index=index,
                 chunk_count=total,
-                metadata={"source_kind": document.source_kind},
+                metadata=_chunk_metadata(document),
             )
         )
     return chunks
+
+
+def _chunk_metadata(document: SourceDocument) -> dict[str, Any]:
+    metadata = {"source_kind": document.source_kind}
+    for key in (
+        "channel",
+        "course",
+        "category",
+        "forum_channel_id",
+        "forum_channel_name",
+        "class_name",
+        "room",
+        "synced_at",
+        "content_hash",
+    ):
+        value = document.metadata.get(key)
+        if value:
+            metadata[key] = value
+    return metadata
 
 
 def _renumber_source_chunks(chunks: list[Chunk]) -> list[Chunk]:

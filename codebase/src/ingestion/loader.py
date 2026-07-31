@@ -33,7 +33,9 @@ def normalize_documents(raw_items: list[dict[str, Any]]) -> list[SourceDocument]
         channel = str(item.get("channel") or item.get("channel_name") or "").strip()
         source_kind = _infer_source_kind(item, channel)
         authority = _infer_authority(item, source_kind)
-        thread_id = item.get("thread_id") or (source_id if source_kind == "sharing_thread" else None)
+        thread_id = item.get("thread_id")
+        if not thread_id and source_kind == "sharing_thread" and not item.get("channel_id") and not item.get("message_id"):
+            thread_id = source_id
 
         documents.append(
             SourceDocument(
@@ -50,6 +52,14 @@ def normalize_documents(raw_items: list[dict[str, Any]]) -> list[SourceDocument]
                     "channel": channel,
                     "tags": item.get("tags") or [],
                     "url": item.get("url"),
+                    "course": _string_or_none(item.get("course")),
+                    "category": _string_or_none(item.get("category") or item.get("class_type")),
+                    "forum_channel_id": _string_or_none(item.get("forum_channel_id")),
+                    "forum_channel_name": _string_or_none(item.get("forum_channel_name") or item.get("forum_channel")),
+                    "class_name": _string_or_none(item.get("class_name") or item.get("class")),
+                    "room": _string_or_none(item.get("room")),
+                    "synced_at": _string_or_none(item.get("synced_at")),
+                    "content_hash": _string_or_none(item.get("content_hash")),
                 },
             )
         )

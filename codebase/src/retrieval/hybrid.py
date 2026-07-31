@@ -24,6 +24,8 @@ class RetrievalFilters:
     preferred_authority: str | None = None
     source_kind: str | None = None
     thread_id: str | None = None
+    channel_ids: list[str] | None = None
+    scope_filters: dict[str, str] | None = None
 
 
 @dataclass(slots=True)
@@ -75,6 +77,8 @@ class HybridRetriever:
         preferred_authority: str | None = None,
         source_kind: str | None = None,
         thread_id: str | None = None,
+        channel_ids: list[str] | None = None,
+        scope_filters: dict[str, str] | None = None,
         dense_top_k: int = 20,
         lexical_top_k: int = 20,
         fused_top_k: int = 12,
@@ -95,6 +99,8 @@ class HybridRetriever:
                 preferred_authority=preferred_authority,
                 source_kind=source_kind,
                 thread_id=thread_id,
+                channel_ids=channel_ids,
+                scope_filters=scope_filters,
             ),
             config=config,
         )
@@ -113,6 +119,8 @@ class HybridRetriever:
             preferred_authority=filters.preferred_authority,
             source_kind=filters.source_kind,
             thread_id=filters.thread_id,
+            channel_ids=list(filters.channel_ids or []),
+            scope_filters=dict(filters.scope_filters or {}),
         )
         candidate_indices = self._candidate_indices(filters)
         dense_results = self.dense.search(query, top_k=config.dense_top_k, candidates=candidate_indices)
@@ -130,6 +138,10 @@ class HybridRetriever:
             if filters.source_kind and source_kind != filters.source_kind:
                 continue
             if filters.thread_id and chunk.thread_id != filters.thread_id:
+                continue
+            if filters.channel_ids and chunk.channel_id not in filters.channel_ids:
+                continue
+            if filters.scope_filters and not _matches_scope_filters(chunk, filters.scope_filters):
                 continue
             indices.append(index)
         return indices
@@ -233,3 +245,19 @@ def _event_numbers(text: str, event_name: str) -> set[int]:
 def _contains_event_number(text: str, event_name: str, number: int) -> bool:
     pattern = rf"\b{re.escape(event_name)}\s*0*{number}\b"
     return re.search(pattern, text) is not None
+
+
+def _matches_scope_filters(chunk: Chunk, scope_filters: dict[str, str]) -> bool:
+    metadata = chunk.metadata or {}
+    for key, expected in scope_filters.items():
+        if key == "guild_id":
+            actual = chunk.guild_id
+        elif key == "forum_channel_id":
+            actual = metadata.get("forum_channel_id") or chunk.channel_id
+        elif key == "forum_channel_name":
+            actual = metadata.get("forum_channel_name") or metadata.get("channel")
+        else:
+            actual = metadata.get(key)
+        if actual is None or str(actual) != expected:
+            return False
+    return True

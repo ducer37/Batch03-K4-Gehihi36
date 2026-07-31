@@ -44,5 +44,38 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertIn(response.reason_code, {"INSUFFICIENT_EVIDENCE", "NO_RELEVANT_SOURCE"})
 
 
+    def test_official_route_is_exposed_in_metrics(self) -> None:
+        response = self.engine.handle_query("Deadline nộp AI Spec là khi nào?")
+
+        self.assertEqual(response.metrics["route"], "official")
+        self.assertEqual(response.metrics["mode"], "auto")
+        self.assertIn("thong-bao", response.metrics["resolved_channel_ids"])
+        self.assertEqual(response.metrics["sync_status"], "not_configured")
+
+    def test_lab_submission_link_without_class_scope_clarifies(self) -> None:
+        response = self.engine.handle_query("Link nộp lab ở đâu?")
+
+        self.assertEqual(response.decision, "CLARIFY")
+        self.assertEqual(response.reason_code, "AMBIGUOUS_QUERY")
+        self.assertEqual(response.metrics["route"], "official")
+
+    def test_selected_channel_outside_allowlist_abstains(self) -> None:
+        response = self.engine.handle_query(
+            "Tìm deadline trong channel này",
+            mode="selected_channel",
+            scope={"channel_ids": ["mentor-private"]},
+        )
+
+        self.assertEqual(response.decision, "ABSTAIN")
+        self.assertEqual(response.reason_code, "INVALID_SCOPE")
+
+    def test_thread_summary_uses_selected_thread_route(self) -> None:
+        response = self.engine.handle_query("Tóm tắt thread này", thread_id="D002")
+
+        self.assertEqual(response.decision, "ANSWER")
+        self.assertEqual(response.metrics["route"], "thread_summary")
+        self.assertTrue(all(result["source_id"] == "D002" for result in response.results))
+
+
 if __name__ == "__main__":
     unittest.main()

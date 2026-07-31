@@ -20,6 +20,7 @@ body {
 }
 
 button,
+select,
 textarea,
 input {
   font: inherit;
@@ -27,83 +28,120 @@ input {
 
 button:focus-visible,
 a:focus-visible,
+select:focus-visible,
 textarea:focus-visible,
 input:focus-visible {
-  outline: 3px solid rgba(88, 101, 242, 0.35);
+  outline: 3px solid rgba(88, 101, 242, 0.34);
   outline-offset: 2px;
 }
 
 @layer components {
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45;
+  }
+
   .primary-button {
-    @apply inline-flex items-center gap-2 rounded-[8px] bg-blurple px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4752D8] disabled:cursor-not-allowed disabled:bg-ink/20;
+    @apply inline-flex min-h-10 items-center gap-2 rounded-[8px] bg-blurple px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4752D8] disabled:cursor-not-allowed disabled:bg-ink/20;
+  }
+
+  .secondary-button {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-[8px] border border-line bg-paper px-4 py-2.5 text-sm font-semibold text-ink/75 transition hover:border-blurple/40 hover:text-blurple disabled:cursor-wait;
   }
 
   .ghost-button {
-    @apply inline-flex items-center gap-1.5 rounded-[8px] border border-line bg-paper px-3 py-2 text-sm font-medium text-ink/[0.72] transition hover:border-ink/30 hover:text-ink;
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-line bg-paper px-3 py-2 text-sm font-medium text-ink/[0.72] transition hover:border-ink/30 hover:text-ink;
   }
 
-  .icon-button {
-    @apply grid h-10 w-10 shrink-0 place-items-center rounded-[8px] border border-line bg-paper text-ink/70 transition hover:border-ink/30 hover:text-ink;
+  .sidebar-section {
+    @apply mb-4 space-y-3 rounded-[8px] border border-line bg-paper/60 p-3;
   }
 
-  .history-item {
-    @apply block w-full rounded-[8px] border border-transparent px-3 py-3 text-ink/[0.78] transition hover:border-line hover:bg-paper/60;
+  .sidebar-section h2 {
+    @apply font-display text-sm font-semibold text-ink;
   }
 
-  .history-item-active {
-    @apply border-blurple/30 bg-paper shadow-sm;
+  .field-label {
+    @apply mb-1 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink/45;
   }
 
-  .answer-card {
-    @apply rounded-[8px] border border-line bg-[#FCFBF7] p-5 shadow-panel;
-  }
-
-  .citation-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-blurple/20 bg-blurple/10 px-3 py-1.5 text-sm font-medium text-blurple transition hover:border-blurple/45;
+  .select-control {
+    @apply h-10 w-full rounded-[8px] border border-line bg-[#FCFBF7] px-3 text-sm text-ink transition hover:border-ink/25;
   }
 
   .segmented {
-    @apply grid w-full grid-cols-3 rounded-[8px] border border-line bg-paper p-1 sm:w-auto;
+    @apply grid grid-cols-3 rounded-[8px] border border-line bg-[#FCFBF7] p-1;
   }
 
   .segmented button {
-    @apply min-h-9 rounded-[6px] px-3 text-sm font-medium text-ink/[0.62] transition hover:text-ink;
+    @apply min-h-9 rounded-[6px] px-2 text-sm font-semibold text-ink/[0.62] transition hover:text-ink;
   }
 
   .segmented button.selected {
     @apply bg-ink text-paper shadow-sm;
   }
 
+  .notice {
+    @apply rounded-[8px] border border-amber/35 bg-amber/10 p-3 text-sm leading-6 text-ink/70;
+  }
+
+  .metric-strip {
+    @apply grid gap-2 rounded-[8px] border border-line bg-[#FCFBF7] p-3;
+  }
+
+  .history-item {
+    @apply block w-full rounded-[8px] border border-transparent px-3 py-3 text-left text-ink/[0.78] transition hover:border-line hover:bg-paper;
+  }
+
+  .history-item-active {
+    @apply border-blurple/30 bg-[#FCFBF7] shadow-sm;
+  }
+
+  .scope-chip {
+    @apply rounded-[8px] border border-line bg-paper px-3 py-2 font-mono text-xs text-ink/65;
+  }
+
+  .answer-card {
+    @apply rounded-[8px] border border-line bg-[#FCFBF7] p-5 shadow-panel;
+  }
+
+  .clarify-callout {
+    @apply rounded-[8px] border border-blurple/30 bg-blurple/10 p-4 text-[15px] font-medium leading-7 text-ink;
+  }
+
+  .empty-workspace {
+    @apply grid min-h-[360px] place-items-center rounded-[8px] border border-dashed border-line bg-paper/50 p-8 text-center;
+  }
+
+  .prompt-chip {
+    @apply rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-medium text-ink/70 transition hover:border-blurple/35 hover:text-blurple;
+  }
+
   .composer-shell {
-    @apply flex flex-col gap-3 rounded-[8px] border border-line bg-[#FCFBF7] p-3 shadow-panel sm:flex-row sm:items-end;
+    @apply flex flex-col gap-3 rounded-[8px] border border-line bg-[#FCFBF7] p-3 shadow-panel lg:flex-row lg:items-end;
   }
 
   .composer-shell textarea {
-    @apply min-h-[86px] flex-1 resize-none bg-transparent p-2 text-[15px] leading-6 text-ink outline-none placeholder:text-ink/[0.38];
+    @apply min-h-[92px] flex-1 resize-none bg-transparent p-2 text-[15px] leading-6 text-ink outline-none placeholder:text-ink/[0.38];
   }
 
   .tab-button {
-    @apply flex-1 rounded-[8px] px-3 py-2 text-sm font-semibold text-ink/[0.58] transition hover:text-ink;
+    @apply min-h-10 rounded-[8px] px-2 text-sm font-semibold capitalize text-ink/[0.58] transition hover:text-ink;
   }
 
   .tab-active {
     @apply bg-ink text-paper;
   }
 
-  .source-card {
-    @apply rounded-[8px] border border-line bg-paper p-4 transition;
-  }
-
-  .source-card-used {
-    @apply border-verified/35 bg-[#F8FCF8];
+  .result-card {
+    @apply rounded-[8px] border border-line bg-paper p-4;
   }
 
   .badge-neutral {
     @apply rounded-full border border-line bg-[#ECE8DE] px-2.5 py-1 text-xs text-ink/[0.62];
   }
 
-  .telemetry-grid {
-    @apply grid gap-3;
+  .metric-card {
+    @apply flex items-start gap-3 rounded-[8px] border border-line bg-paper p-3;
   }
 }
 
