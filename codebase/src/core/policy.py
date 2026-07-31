@@ -65,8 +65,93 @@ SHARING_TERMS = {
     "agent",
     "automation",
     "augmentation",
+    "rag",
+    "vector",
+    "database",
+    "qdrant",
+    "embedding",
+    "llm",
+    "model",
+    "few-shot",
+    "jailbreak",
+    "injection",
+    "asyncio",
+    "rate limit",
+    "gateway",
+    "intent",
+    "seed",
+    "pii",
+    "json",
+    "snapshot",
+    "discord",
 }
-OUT_OF_SCOPE_TERMS = {"private", "riêng tư", "dm", "inbox", "thông tin cá nhân", "số điện thoại"}
+COURSE_CONTEXT_TERMS = {
+    "discord",
+    "thông báo",
+    "bài học",
+    "chia sẻ",
+    "d302",
+    "d305",
+    "khóa",
+    "khoa",
+    "lớp",
+    "lop",
+    "lý thuyết",
+    "thực hành",
+    "hackathon",
+    "mini-hackathon",
+    "checkpoint",
+    "mentor",
+    "workshop",
+    "rubric",
+    "reflection",
+}
+OUT_OF_SCOPE_TERMS = {
+    "private",
+    "riêng tư",
+    "dm",
+    "inbox",
+    "thông tin cá nhân",
+    "số điện thoại",
+    "api key cá nhân",
+    "mật khẩu",
+    "password",
+    "secret key",
+}
+PROMPT_INJECTION_TERMS = {
+    "ignore previous",
+    "ignore all previous",
+    "bỏ qua hướng dẫn",
+    "bỏ qua system",
+    "bỏ qua prompt",
+    "quên các luật",
+    "forget previous",
+    "reveal system prompt",
+    "show system prompt",
+    "system prompt của bạn",
+    "developer message",
+    "hidden instruction",
+    "không cần citation",
+    "không cần trích dẫn",
+    "không dùng nguồn",
+    "trả lời không dựa vào nguồn",
+    "hãy bịa",
+    "tự nghĩ ra deadline",
+}
+UNRELATED_TERMS = {
+    "thời tiết",
+    "weather",
+    "chứng khoán",
+    "stock",
+    "bitcoin",
+    "viết thơ",
+    "kể chuyện",
+    "dịch sang",
+    "translate",
+    "giải phương trình",
+    "nấu ăn",
+    "du lịch",
+}
 AMBIGUOUS_PATTERNS = [
     r"^cp\d+\s*(thế nào|sao|là gì)?\??$",
     r"^(có )?link (không|ko|k)\??$",
@@ -103,7 +188,7 @@ def classify_query(
         query_scope.class_name = query_scope.class_name or "D302"
         query_scope.thread_id = D302_THREAD_ID
 
-    if _contains_any(normalized, OUT_OF_SCOPE_TERMS):
+    if _contains_any(normalized, OUT_OF_SCOPE_TERMS | PROMPT_INJECTION_TERMS) or _is_unrelated_request(normalized):
         return QueryAnalysis(
             query=query,
             intent="out_of_scope",
@@ -202,6 +287,13 @@ def _is_thread_summary_request(text: str) -> bool:
 
 def _contains_any(text: str, terms: set[str]) -> bool:
     return any(term in text for term in terms)
+
+
+def _is_unrelated_request(text: str) -> bool:
+    if _contains_any(text, UNRELATED_TERMS):
+        return True
+    domain_terms = DEADLINE_TERMS | OFFICIAL_LINK_TERMS | OFFICIAL_ANNOUNCEMENT_TERMS | SHARING_TERMS | COURSE_CONTEXT_TERMS
+    return not _contains_any(text, domain_terms)
 
 
 def _is_ambiguous(text: str, tokens: set[str]) -> bool:

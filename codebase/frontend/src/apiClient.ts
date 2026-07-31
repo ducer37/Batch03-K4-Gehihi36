@@ -1,4 +1,5 @@
 import type { ChatSession, FreshIndexResponse, RetrievalResult, Scope, SourceMode, StreamStep, SyncSummary } from "./types";
+import { cleanDiscordText } from "./textFormat";
 
 interface EngineResponse {
   decision: "ANSWER" | "CLARIFY" | "ABSTAIN";
@@ -106,13 +107,13 @@ function engineResponseToSession(response: EngineResponse, query: string): ChatS
     title,
     timestamp: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
     decision: response.decision,
-    answer: response.answer,
+    answer: cleanDiscordText(response.answer),
     reason_code: response.reason_code ?? "OK",
     citations: (response.citations ?? []).map((item) => ({
       source_id: asString(item.source_id),
       chunk_id: asString(item.chunk_id),
       chunk_kind: asChunkKind(item.chunk_kind),
-      title: asString(item.title) || "Discord source",
+      title: cleanDiscordText(asString(item.title) || "Discord source"),
       authority: asAuthority(item.authority),
       source_kind: asSourceKind(item.source_kind),
       discord_deep_link: asString(item.discord_deep_link),
@@ -145,17 +146,17 @@ function resultToUi(item: Record<string, unknown>): RetrievalResult {
   const id = asString(item.chunk_id) || asString(item.source_id) || `result-${Math.random()}`;
   return {
     id,
-    title: asString(item.title) || "Discord source",
-    excerpt: asString(item.excerpt),
+    title: cleanDiscordText(asString(item.title) || "Discord source"),
+    excerpt: cleanDiscordText(asString(item.excerpt)),
     score: asNumber(item.score),
     authority: asAuthority(item.authority),
     source_kind: asSourceKind(item.source_kind) ?? (asChunkKind(item.chunk_kind) === "announcement" ? "announcement" : "sharing_thread"),
     chunk_kind: asChunkKind(item.chunk_kind),
     scope: {
-      course: asString(scope.course) || "all",
-      category: asString(scope.category) || "all",
-      forum_channel_name: asString(scope.forum_channel_name) || "-",
-      class_name: asString(scope.class_name) || "-",
+      course: cleanDiscordText(asString(scope.course)),
+      category: cleanDiscordText(asString(scope.category)),
+      forum_channel_name: cleanDiscordText(asString(scope.forum_channel_name)),
+      class_name: cleanDiscordText(asString(scope.class_name)),
     },
   };
 }

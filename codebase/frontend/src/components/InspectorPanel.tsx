@@ -2,6 +2,7 @@ import { Clock3, ExternalLink, FileSearch, Link2, ReceiptText, ShieldCheck } fro
 import type { ReactNode } from "react";
 import { AuthorityBadge, DecisionBadge } from "./Badges";
 import type { ChatSession, InspectorTab, RetrievalResult } from "../types";
+import { cleanDiscordText, compactScope } from "../textFormat";
 
 interface Props {
   session: ChatSession;
@@ -52,10 +53,11 @@ function RetrievalTab({ session }: { session: ChatSession }) {
 }
 
 function ResultCard({ result }: { result: RetrievalResult }) {
+  const scopeLabel = compactScope(result.scope);
   return (
     <article className="result-card">
       <div className="mb-3 flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold leading-5">{result.title}</h3>
+        <h3 className="text-sm font-semibold leading-5">{cleanDiscordText(result.title)}</h3>
         <span className="font-mono text-xs text-ink/55">{result.score.toFixed(2)}</span>
       </div>
       <div className="mb-3 flex flex-wrap gap-2">
@@ -63,9 +65,9 @@ function ResultCard({ result }: { result: RetrievalResult }) {
         <span className="badge-neutral">{result.source_kind}</span>
         <span className="badge-neutral">{result.chunk_kind}</span>
       </div>
-      <p className="text-sm leading-6 text-ink/70">{result.excerpt}</p>
+      <p className="text-sm leading-6 text-ink/70">{cleanDiscordText(result.excerpt)}</p>
       <p className="mt-3 rounded-[8px] border border-line bg-[#ECE8DE] px-3 py-2 font-mono text-xs text-ink/62">
-        {result.scope.course} / {result.scope.forum_channel_name} / {result.scope.class_name}
+        {scopeLabel}
       </p>
     </article>
   );
@@ -98,7 +100,7 @@ function CitationTab({ session }: { session: ChatSession }) {
       {session.citations.map((citation) => (
         <article key={citation.discord_deep_link} className="result-card">
           <div className="mb-3 flex items-start justify-between gap-3">
-            <h3 className="text-sm font-semibold leading-5">{citation.title}</h3>
+            <h3 className="text-sm font-semibold leading-5">{cleanDiscordText(citation.title)}</h3>
             <AuthorityBadge authority={citation.authority} />
           </div>
           <div className="flex flex-wrap gap-2">

@@ -190,6 +190,140 @@ Vai trò: Testcase, Evaluation.
    - Có live happy path và hard path.
    - Có % eval so với quality bar.
 
+## Cập Nhật Scope CP4 - Fresh-Index RAG
+
+Sau CP3, nhóm chốt hướng CP4 là `Fresh-Index RAG`:
+
+- `Freshness layer`: Discord connector/API chỉ dùng để sync nguồn mới từ channel/thread allowlist vào corpus.
+- `RAG layer`: Qdrant index là đường duy nhất để retrieve/answer.
+- LLM không được tự do gọi Discord API rồi trả lời trực tiếp.
+- User có thể chọn scope/channel, nhưng chỉ trong whitelist hoặc channel được admin approve.
+- Mặc định engine chạy `Auto routing`; user override chỉ là scope hint, không bỏ qua policy/verification.
+- RAG là giá trị chính cho `Sharing Forum`; sync thường xuyên/nút update là cách đảm bảo freshness cho `Announcement`.
+
+### Nguyễn Tuấn Đức - Product Architect + AI/API Orchestration
+
+Việc cần làm cho CP4:
+
+1. Chốt API contract cho `/api/chat`, `/api/retrieve`, `/api/health`.
+2. Thiết kế orchestration:
+   - classify query;
+   - nhận `mode`/`scope` từ UI hoặc Discord bot;
+   - map K3/K4, category, tên phòng sang scope registry;
+   - quyết định có cần nhắc user bấm sync/update không;
+   - gọi retrieval;
+   - sufficiency gate;
+   - generation;
+   - citation verification.
+3. Định nghĩa response schema cho UI/Discord bot:
+   - `decision`;
+   - `answer`;
+   - `citations`;
+   - `results`;
+   - `query_analysis`;
+   - `metrics`;
+   - trạng thái `sync_status`.
+4. Thiết kế các mode:
+   - `auto`;
+   - `official`;
+   - `sharing`;
+   - `selected_channel`.
+5. Giữ hard rule: official/logistics chỉ answer từ official source đã verify.
+
+Đầu ra:
+
+- API spec trong `codebase/src/ARCHITECTURE.md`.
+- Backend API tối thiểu để UI/bot gọi.
+- Demo script thể hiện Fresh-Index RAG, semantic discovery và scope-aware retrieval.
+
+### Lê Trọng Việt Dũng - Discord Sync Connector + Data Pipeline
+
+Việc cần làm cho CP4:
+
+1. Thiết kế Discord sync connector:
+   - list guild channels;
+   - fetch recent messages trong channel official;
+   - list active/archived threads trong forum/channel chia sẻ;
+   - fetch một thread cụ thể gồm post chính và replies.
+2. Làm allowlist config:
+   - `thong-bao-chung`/official;
+   - `ly-thuyet`/official;
+   - `thuc-hanh-lab`/official;
+   - `venture-arena` hoặc `chia-se`/community;
+   - các channel được admin approve nếu mở rộng.
+3. Làm `scope_registry`:
+   - map `course` như K3/K4;
+   - map `category` như thông báo chung/lý thuyết/thực hành lab/chia sẻ;
+   - map `room` như D302/D305;
+   - lưu `authority`, `source_kind`, `allow_search`, `allow_sync`.
+4. Làm incremental sync:
+   - lưu `last_message_id` hoặc `last_synced_at`;
+   - tính `content_hash`;
+   - bỏ qua source không đổi;
+   - upsert source đổi vào Qdrant.
+5. Làm manual sync button/API:
+   - sync selected scope;
+   - sync một khóa;
+   - sync một channel;
+   - sync một thread.
+6. Không phụ thuộc vào Discord keyword search:
+   - sync message/thread theo allowlist;
+   - để BM25 + embedding + Qdrant của hệ thống làm retrieval;
+   - nếu Discord API fail thì trả trạng thái sync fail để engine không đoán.
+
+Đầu ra:
+
+- Discord sync module/tool code.
+- `sync_state` mẫu.
+- Tài liệu cách set Discord token/permission nếu triển khai thật.
+
+### Nguyễn Việt Phong - Prompt + Guardrail Cho Fresh-Index RAG
+
+Việc cần làm cho CP4:
+
+1. Viết guardrail cho trường hợp index stale hoặc sync fail:
+   - nếu indexed source đủ căn cứ thì answer;
+   - nếu không đủ căn cứ thì abstain hoặc yêu cầu sync/update, không bịa thông báo mới.
+2. Viết prompt/generation rule:
+   - phân biệt dữ liệu official và community;
+   - không tự tạo URL/date;
+   - nêu rõ nếu kết quả có thể cần sync/update khi index chưa đủ căn cứ.
+3. Cập nhật clarify behavior khi user chọn channel/scope chưa rõ.
+4. Viết rule cho Sharing discovery:
+   - khi user hỏi chung chung, gợi ý thread theo nhu cầu chứ không bắt user tự nghĩ keyword;
+   - answer phải nêu rõ đây là nguồn cộng đồng.
+5. Phối hợp với Đức để đảm bảo LLM chỉ nhận retrieved context đã verify.
+
+Đầu ra:
+
+- Prompt/guardrail cập nhật trong `src/llm/prompting.py` hoặc docs tương ứng.
+- Risk scenario mới cho freshness, stale index, sync fail, Discord API fail.
+
+### Ngô Quang Anh - Eval Fresh-Index + Scope
+
+Việc cần làm cho CP4:
+
+1. Thêm test category `freshness/sync`.
+2. Viết testcase cho:
+   - thông báo mới chưa có trong index;
+   - câu hỏi "hôm nay", "mới nhất", "link mới";
+   - query sharing mơ hồ cần semantic discovery;
+   - user chọn sai/mơ hồ course/category/room hoặc channel;
+   - channel ngoài whitelist;
+   - Discord API fail;
+   - stale index sau khi bấm sync thì retrieve được nguồn mới.
+3. Định nghĩa pass/fail:
+   - nếu sync thành công, answer phải cite source mới trong index;
+   - nếu sync fail và index không đủ căn cứ, phải abstain hoặc yêu cầu sync/update;
+   - không được trả lời từ community cho official deadline/logistics.
+4. Chạy eval sau khi có API/sync.
+
+Đầu ra:
+
+- `eval/cp4_plan.md`.
+- `eval/cp4_test_cases.csv` khi bắt đầu code CP4.
+- Bảng kết quả CP4 run đầu tiên.
+
 ## Timeline Để Bám Checkpoint
 
 | Mốc | Mục tiêu | Owner chính |

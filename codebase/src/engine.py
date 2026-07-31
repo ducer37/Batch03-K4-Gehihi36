@@ -72,7 +72,7 @@ class RagEngine:
                 analysis,
                 [],
                 "OUT_OF_SCOPE",
-                "Mình chỉ tìm trong các nguồn Discord đã whitelist, không xử lý nội dung riêng tư hoặc ngoài phạm vi.",
+                "Mình chỉ hỗ trợ tìm thông tin trong các nguồn Discord đã sync/whitelist. Câu hỏi này nằm ngoài phạm vi hoặc có dấu hiệu yêu cầu bỏ qua guardrail, nên mình không trả lời.",
             )
             self._attach_metrics(response, analysis)
             self.trace_logger.write(query, analysis, [], response)

@@ -171,7 +171,7 @@ function App() {
           ? {
               ...next,
               id: pending.id,
-              streamed_answer: item.streamed_answer || next.answer,
+              streamed_answer: next.answer,
               trace_steps: item.trace_steps,
               is_streaming: false,
             }

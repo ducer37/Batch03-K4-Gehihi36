@@ -94,20 +94,22 @@ Học viên đang đặt câu hỏi để tìm thread liên quan trong mục Chi
 
 ### Non-Goals
 
-1. Không build bot Discord realtime trong MVP.
-2. Không crawl toàn bộ Discord.
-3. Không tìm trong các channel ngoài `Chia sẻ` và `Thông báo` ở MVP.
+1. Không để LLM tự do gọi Discord API rồi trả lời trực tiếp ngoài pipeline kiểm chứng.
+2. Không crawl toàn bộ Discord; chỉ dùng channel/thread đã được whitelist hoặc được admin chọn rõ ràng.
+3. Không dùng private DM, private thread hoặc channel không được phép làm nguồn trả lời.
 4. Không thay thế TA/mentor trong việc đưa lời khuyên cá nhân hóa.
 5. Không tự động kết luận deadline/logistics nếu nguồn không phải `Thông báo`/official.
+6. Không phụ thuộc vào Discord message search/tool lookup làm đường trả lời chính; dữ liệu mới phải được sync vào corpus, normalize, gắn metadata và đi qua citation verification như nguồn indexed.
 
 ### Mức Prototype
 
-Mức nhắm tới: Mock/Working nhẹ.
+Mức nhắm tới sau CP4: Working prototype có API nội bộ, UI/chat hoặc Discord bot gọi được, và có thiết kế Fresh-Index RAG với nút/scheduler sync dữ liệu Discord đã allowlist.
 
-- Thật: snapshot JSON từ `Chia sẻ` và `Thông báo`, retriever, AI call quyết định answer/clarify/abstain, citation, trace, eval.
-- Mock: Discord API realtime, permission model, UI bot Discord thật.
+- Thật: snapshot JSON/Discord official data, retriever, OpenAI embedding, Qdrant, AI call quyết định answer/clarify/abstain, citation verification, trace, eval.
+- Thật ở mức tối giản: API hỏi đáp `/api/chat`, API retrieve `/api/retrieve`, manual sync từ snapshot hoặc thread/channel đã whitelist.
+- Có thể mock nếu thiếu token/permission: Discord connector, scheduled sync và Discord bot UI thật.
 
-Architecture kỹ thuật: deterministic hybrid RAG với authority routing và citation verification. Không dùng LangGraph/multi-agent trong MVP vì workflow chính là hỏi đáp + retrieval + guardrail.
+Architecture kỹ thuật: deterministic hybrid RAG với freshness sync layer, scope-aware retrieval, authority routing và citation verification. Không dùng LangGraph/multi-agent trong MVP vì workflow chính là hỏi đáp + retrieval + guardrail.
 
 ### Automation
 
@@ -147,6 +149,152 @@ Retrieval baseline:
 - Chọn 3-5 chunks cuối làm context.
 - Reranker là optional, chỉ thêm nếu eval cho thấy nguồn đúng có trong top 20 nhưng không lên top 3.
 
+### §4d. Fresh-Index RAG & Discord Sync
+
+Từ CP4, hệ thống chốt hướng Fresh-Index RAG:
+
+1. `Freshness layer`: đồng bộ dữ liệu mới từ các channel/thread đã allowlist vào corpus. Nguồn có thể đến từ snapshot JSON, nút `Sync now`, scheduled sync hoặc Gateway event nếu kịp triển khai.
+2. `RAG layer`: toàn bộ câu hỏi đều retrieve từ index đã được normalize/chunk/embedding. Không để LLM đọc raw Discord API response rồi trả lời trực tiếp.
+
+Quy tắc quan trọng:
+
+- Discord connector chỉ dùng để fetch/sync dữ liệu, không dùng như search engine/answer engine chính.
+- Answer cuối luôn đi qua source routing, scope filter, retrieval, sufficiency gate, grounded generation và citation verification.
+- User có thể chọn course/category/channel, nhưng chỉ trong danh sách whitelist/admin-approved.
+- Nếu sync fail hoặc dữ liệu mới chưa vào index, hệ thống vẫn chỉ answer khi indexed corpus đủ căn cứ; nếu không đủ thì `ABSTAIN`.
+- Discord Search/message search nếu dùng được chỉ là optional debug/fallback ingestion aid, không phải dependency bắt buộc của MVP.
+
+Data hierarchy sau khi nâng schema:
+
+```text
+Guild / Server
+  -> Course Space: K3, K4
+  -> Category: thong-bao-chung, ly-thuyet, thuc-hanh-lab, venture-arena, chia-se
+  -> Channel / Forum: Lec-D302, Lab-D305, forum-chia-se
+  -> Thread / Message
+  -> Chunk
+```
+
+Metadata tối thiểu cần đi theo `SourceDocument`/`Chunk`:
+
+```json
+{
+  "guild_id": "1526532830627102781",
+  "course": "K4",
+  "category": "ly-thuyet",
+  "channel_name": "Lec-D302",
+  "channel_id": "1527920171963125953",
+  "room": "D302",
+  "source_kind": "announcement",
+  "authority": "official",
+  "thread_id": null,
+  "message_id": "1532294151415136307",
+  "discord_deep_link": "https://discord.com/channels/...",
+  "synced_at": "2026-07-31T10:00:00+07:00",
+  "content_hash": "sha256:..."
+}
+```
+
+### Quyền Điều Hướng: Auto + User Override
+
+Mặc định hệ thống tự điều hướng dựa trên intent:
+
+- Câu hỏi về deadline, lịch học, link Zoom, cách nộp, quy định: route sang `Announcement`, yêu cầu `authority=official`, retrieve trong scope/channel đã sync.
+- Câu hỏi về kinh nghiệm, công cụ, repository, tài liệu tham khảo, "có bài nào nói về...": route sang `Sharing Forum`, ưu tiên RAG semantic discovery.
+- Câu hỏi tóm tắt một thread cụ thể: filter đúng `thread_id`, không chạy global retrieval nếu đã có thread context.
+- Câu hỏi mơ hồ như "bài agent hôm trước", "link mới nhất", "CP4 sao rồi": `CLARIFY` bằng một câu hỏi ngắn để xác định loại nguồn hoặc scope.
+
+User vẫn có quyền chọn scope trong UI/bot:
+
+- `Auto`: hệ thống tự route.
+- `Thông báo chính thức`: chỉ tìm official announcement.
+- `Chia sẻ cộng đồng`: chỉ tìm sharing thread.
+- `Channel được chọn`: chỉ retrieve trong channel đã nằm trong allowlist; UI có thể cho bấm `Sync now` trước khi hỏi.
+
+Nếu user chọn scope/channel không hợp lệ hoặc ngoài allowlist, hệ thống không sync/retrieve scope đó và trả `ABSTAIN`/từ chối phạm vi.
+
+### Giá Trị Riêng Của RAG So Với Tool Lookup
+
+RAG không chỉ thay thế Discord keyword search. Giá trị chính của RAG nằm ở các câu hỏi mơ hồ hoặc diễn đạt khác với tiêu đề thật:
+
+- User hỏi bằng nhu cầu: "muốn làm prompt an toàn hơn", "có bài nào về agent workflow không", "nên automate hay augment".
+- Query understanding có thể rewrite thành standalone query và mở rộng keyword có kiểm soát.
+- Hybrid retrieval tìm thread liên quan bằng semantic similarity + exact match.
+- Answer trả về 2-3 thread phù hợp nhất, kèm lý do ngắn vì sao thread đó hữu ích.
+
+Với `Sharing Forum`, sync chỉ dùng để đưa thread mới vào index. Không dùng tool lookup trực tiếp làm answer path vì như vậy mất lợi thế semantic discovery, khó eval Hit@3 và khó kiểm soát citation.
+
+Với `Announcement`, freshness đến từ sync thường xuyên hoặc nút update. Sau sync, câu trả lời vẫn lấy từ indexed official chunks, giúp demo ổn định hơn việc phụ thuộc vào Discord search permission/indexing.
+
+### Scope Registry Và Chiến Lược Tìm Official
+
+Để tránh hỏi người dùng quá nhiều nhưng vẫn tìm đúng thông báo theo lớp/phòng, hệ thống cần một `scope_registry` tối thiểu. Registry phản ánh cấu trúc Discord có category/channel lồng nhau như `Lớp học - Khóa 4 -> lý-thuyết -> Lec-D302` hoặc `Lớp học - Khóa 4 -> thực-hành-lab -> Lab-D305`:
+
+```json
+{
+  "K4": {
+    "thong_bao_chung": ["channel_id_thong_bao_chung_k4"],
+    "ly_thuyet": {
+      "Lec-D302": "channel_id_lec_d302"
+    },
+    "thuc_hanh_lab": {
+      "Lab-D305": "channel_id_lab_d305"
+    },
+    "venture_arena": ["channel_id_venture_arena"]
+  },
+  "K3": {
+    "thong_bao_chung": ["channel_id_thong_bao_chung_k3"],
+    "ly_thuyet": {},
+    "thuc_hanh_lab": {}
+  }
+}
+```
+
+Routing official nên dùng thứ tự:
+
+1. Nếu user profile đã biết khóa/lớp/phòng, dùng làm default scope.
+2. Nếu câu hỏi có mention khóa/lớp/phòng, map sang scope registry.
+3. Nếu thiếu thông tin quan trọng và có nhiều channel khả dĩ, hỏi lại một câu.
+4. Nếu vẫn không rõ nhưng câu hỏi không high-risk, retrieve trong nhóm official default và hiển thị kết quả gần nhất thay vì chốt answer.
+
+Không thiết kế MVP phụ thuộc vào Discord message search theo keyword vì endpoint này có rủi ro permission, privileged intent, indexing delay và rate limit. Hướng chính là sync message/thread theo allowlist, rồi dùng BM25 + embedding + Qdrant của hệ thống để retrieve.
+
+Sync policy đề xuất:
+
+| Nguồn | Trigger chính | Reconciliation | Lý do |
+|---|---|---|---|
+| `thong-bao-chung` official | Manual `Sync now`, scheduled sync | 1-3 phút/lần khi demo hoặc trước phiên học | Link/deadline/logistics cần freshness cao |
+| `ly-thuyet` / `Lec-D302` | Manual `Sync now`, scheduled sync | 3-5 phút/lần | Link bài giảng, lịch buổi học, tài liệu lớp |
+| `thuc-hanh-lab` / `Lab-D305` | Manual `Sync now`, scheduled sync | 3-5 phút/lần | Link nộp lab, hướng dẫn thực hành, deadline lab |
+| `chia-se` / `venture-arena` forum/thread | Manual sync, scheduled sync | 10-15 phút/lần | Bài chia sẻ ít gấp hơn, phù hợp semantic discovery |
+| Archived threads | Scheduled sync chậm | 6-24 giờ/lần | Giảm quota và tránh scan rộng |
+
+API/tool contract tối thiểu:
+
+- `GET /api/discord/channels`: trả danh sách channel bot thấy được sau khi lọc allowlist.
+- `POST /api/sync/channel/{channel_id}`: sync message/thread mới trong một channel đã approve.
+- `POST /api/sync/thread/{thread_id}`: sync lại một thread cụ thể.
+- `POST /api/sync/course/{course}`: sync các channel allowlist của một khóa.
+- `POST /api/sync/selected-scope`: sync theo scope UI đang chọn, ví dụ K4 + Lab-D305.
+- `POST /api/retrieve`: debug retrieval và source ranking.
+- `POST /api/chat`: luồng hỏi đáp chính cho UI/Discord bot.
+
+State sync tối thiểu:
+
+```json
+{
+  "channel_id": "1527920171963125953",
+  "last_message_id": "1532294151415136307",
+  "last_synced_at": "2026-07-31T10:00:00+07:00",
+  "source_kind": "announcement",
+  "course": "K4",
+  "category": "thong_bao_chung",
+  "room": null
+}
+```
+
+Mỗi source cần `content_hash` để tránh embedding lại nếu nội dung không đổi.
+
 ## §5. Kiểu Lỗi - 4 Lớp Chỗ Khó + Kịch Bản
 
 | Tình huống | Lớp | Hành vi mong muốn | Nguyên tắc |
@@ -185,6 +333,7 @@ Retrieval baseline:
 | Groundedness | Mọi thông tin quan trọng trong answer trace được về nguồn |
 | Task completion | User/test case mở được đúng nguồn hoặc nhận đúng câu hỏi clarify/abstain |
 | Citation verification | `source_id`, external URL, deadline/ngày giờ và Discord deep link được kiểm tra bằng code trước khi trả lời |
+| Fresh-index freshness | Câu hỏi về thông báo mới hoặc "hôm nay/mới nhất" dùng dữ liệu đã sync gần nhất; nếu index chưa đủ căn cứ thì `ABSTAIN` hoặc yêu cầu bấm sync/update |
 
 ### Golden Set
 
@@ -209,6 +358,7 @@ Chốt trước 23:59 N1, giữ nguyên sau khi chốt:
 - Answer/Clarify/Abstain accuracy >=80%.
 - Điều kiện cứng: không có answer nào về deadline/logistics nếu citation không phải `Thông báo`/official.
 - Điều kiện cứng: nếu citation verification fail thì không trả câu trả lời tổng hợp, chỉ hiển thị search fallback.
+- Điều kiện cứng: dữ liệu mới sync không được dùng để trả lời nếu chưa được normalize/chunk/index/citation-verification.
 
 ### Kết Quả Các Lượt Chạy
 
@@ -221,10 +371,10 @@ Chốt trước 23:59 N1, giữ nguyên sau khi chốt:
 | Phần việc | Owner | File/artifact |
 |---|---|---|
 | Product architect, spec, demo story | Nguyễn Tuấn Đức | `spec.md`, `demo-slides-outline.md` |
-| AI engine | Nguyễn Tuấn Đức | `codebase/src/` |
-| Prompt, guardrail, risk scenarios | Nguyễn Việt Phong | `spec.md` §5-§6, prompt files |
-| Tools, data snapshot, retrieval | Lê Trọng Việt Dũng | `codebase/data/`, `codebase/src/` |
-| Testcase, evaluation | Ngô Quang Anh | `eval/` |
+| AI engine, Fresh-Index RAG orchestration, API contract | Nguyễn Tuấn Đức | `codebase/src/`, `codebase/src/ARCHITECTURE.md` |
+| Prompt, guardrail, risk scenarios, stale-index/sync-fail behavior | Nguyễn Việt Phong | `spec.md` §5-§6, prompt files |
+| Discord sync connector, channel registry, data snapshot, retrieval | Lê Trọng Việt Dũng | `codebase/data/`, `codebase/src/` |
+| Testcase, evaluation, fresh-index/sync eval | Ngô Quang Anh | `eval/` |
 | Evidence | Dũng + cả nhóm | `spec.md` §1 + survey/mining log |
 | Validation | Phong + cả nhóm | `validation/` |
 
@@ -250,3 +400,5 @@ Tiêu chí chọn: user tìm đúng nguồn nhanh hơn và tin citation đúng m
 | Thời điểm | Đổi gì | Vì sao |
 |---|---|---|
 | 2026-07-30 | Tạo spec bản đầu | Chốt đề tài Discord Knowledge Finder |
+| 2026-07-31 | Chốt hướng Fresh-Index RAG: sync dữ liệu allowlist thường xuyên + RAG/verification là answer path duy nhất | Giảm rủi ro phụ thuộc Discord message search/tool lookup, vẫn đảm bảo freshness và citation |
+| 2026-07-31 | Bổ sung auto routing + user scope override + channel registry nhiều lớp | Làm rõ scope theo khóa/category/channel như K4 -> lý-thuyết -> Lec-D302 và K4 -> thực-hành-lab -> Lab-D305 |
