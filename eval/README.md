@@ -8,6 +8,7 @@ Thư mục này chứa golden set, rubric chấm và kết quả chạy prototyp
 2. `rubric.md`: định nghĩa pass/fail cho từng metric.
 3. `run_01_results.csv`: kết quả chạy đầy đủ lần 1.
 4. `analysis.md`: tổng hợp % và failure lớn nhất.
+5. `baseline_benchmark.md` (nếu kịp): so sánh thời gian với Discord Search.
 
 ## Quality Bar Dự Kiến
 
