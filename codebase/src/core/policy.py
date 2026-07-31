@@ -81,6 +81,7 @@ THREAD_SUMMARY_TERMS = {
     "ý chính",
     "nội dung chính",
 }
+D302_THREAD_ID = "1532607097856983141"
 
 
 def classify_query(
@@ -95,6 +96,12 @@ def classify_query(
     query_scope = scope if isinstance(scope, QueryScope) else QueryScope.from_dict(scope)
     if thread_id and not query_scope.thread_id:
         query_scope.thread_id = thread_id
+    if "d302" in normalized and not query_scope.thread_id:
+        query_scope.course = query_scope.course or "K4"
+        query_scope.category = query_scope.category or "ly-thuyet"
+        query_scope.forum_channel_name = query_scope.forum_channel_name or "ly-thuyet"
+        query_scope.class_name = query_scope.class_name or "D302"
+        query_scope.thread_id = D302_THREAD_ID
 
     if _contains_any(normalized, OUT_OF_SCOPE_TERMS):
         return QueryAnalysis(
@@ -151,13 +158,15 @@ def classify_query(
 
 def _official_analysis(query: str, mode: UserMode, scope: QueryScope, normalized: str) -> QueryAnalysis:
     intent = "find_official_link" if _contains_any(normalized, OFFICIAL_LINK_TERMS) else "find_deadline"
+    source_kind = "sharing_thread" if scope.thread_id else "announcement"
     return QueryAnalysis(
         query=query,
         intent=intent,
         route="official",
         mode=mode,
         required_authority="official",
-        source_kind="announcement",
+        source_kind=source_kind,
+        thread_id=scope.thread_id,
         scope=scope,
         clarify_question=_official_clarify_question(query, scope),
     )

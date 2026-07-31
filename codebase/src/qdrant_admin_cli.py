@@ -15,8 +15,9 @@ def main() -> None:
     load_dotenv_if_available()
 
     parser = argparse.ArgumentParser(description="Small Qdrant admin helper for local demo/reset.")
-    parser.add_argument("action", choices=["delete-collection", "collection-info"])
+    parser.add_argument("action", choices=["delete-collection", "collection-info", "point-info"])
     parser.add_argument("--collection", default=os.getenv("QDRANT_COLLECTION", "discord_knowledge_chunks"))
+    parser.add_argument("--point-id", type=int, default=1)
     args = parser.parse_args()
 
     url = os.getenv("QDRANT_URL")
@@ -26,8 +27,10 @@ def main() -> None:
 
     if args.action == "delete-collection":
         result = client.delete_collection(args.collection)
-    else:
+    elif args.action == "collection-info":
         result = client.collection_info(args.collection)
+    else:
+        result = client.point_info(args.collection, args.point_id)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
@@ -52,8 +55,20 @@ class QdrantAdminClient:
                 return {"collection": collection, "exists": False}
             raise
 
-    def _request(self, method: str, path: str) -> dict:
-        return self.http.request(method, path)
+    def point_info(self, collection: str, point_id: int) -> dict:
+        try:
+            return self._request(
+                "POST",
+                f"/collections/{collection}/points",
+                {"ids": [point_id], "with_payload": True, "with_vector": False},
+            )
+        except QdrantRequestError as exc:
+            if exc.status_code == 404:
+                return {"collection": collection, "point_id": point_id, "exists": False}
+            raise
+
+    def _request(self, method: str, path: str, body: dict | None = None) -> dict:
+        return self.http.request(method, path, body)
 
 
 if __name__ == "__main__":

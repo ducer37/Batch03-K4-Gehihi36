@@ -22,6 +22,7 @@ def source_config_from_channel(channel: ChannelConfig) -> DiscordSourceConfig:
         forum_channel_name=channel.forum_channel_name,
         class_name=channel.class_name,
         thread_id=channel.thread_id,
+        allow_bot_messages=channel.allow_bot_messages,
     )
 
 
@@ -55,6 +56,8 @@ async def _collect_forum_or_thread_records(channel: Any, config: DiscordSourceCo
 
     thread_records = []
     for thread in list(getattr(channel, "threads", []) or []):
+        if not _matches_configured_thread(thread, config):
+            continue
         record = await _thread_record(thread, config, limit=limit)
         if record:
             thread_records.append(record)
@@ -63,6 +66,8 @@ async def _collect_forum_or_thread_records(channel: Any, config: DiscordSourceCo
     if callable(archived_threads):
         try:
             async for thread in archived_threads(limit=limit):
+                if not _matches_configured_thread(thread, config):
+                    continue
                 record = await _thread_record(thread, config, limit=limit)
                 if record:
                     thread_records.append(record)
@@ -87,6 +92,12 @@ def _has_thread_listing(channel: Any) -> bool:
     return bool(getattr(channel, "threads", None)) or callable(getattr(channel, "archived_threads", None))
 
 
+def _matches_configured_thread(thread: Any, config: DiscordSourceConfig) -> bool:
+    if not config.thread_id:
+        return True
+    return str(getattr(thread, "id", "") or "") == config.thread_id
+
+
 def _dedupe_by_source_id(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     seen = set()
     deduped = []
@@ -105,4 +116,3 @@ def ensure_discord_imported():
     except Exception as exc:
         raise DiscordDependencyError("Install discord.py to use Discord sync: pip install -r requirements.txt") from exc
     return discord
-

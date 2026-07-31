@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 
-URL_RE = re.compile(r"https?://\S+", flags=re.UNICODE)
+URL_RE = re.compile(r"https?://[^\s<>()\[\]]+", flags=re.UNICODE)
 TOKEN_RE = re.compile(r"https?://\S+|[\wÀ-ỹ]+(?:[-_.][\wÀ-ỹ]+)*", flags=re.UNICODE)
 
 
@@ -86,4 +86,3 @@ def _tail_overlap(units: list[str], overlap_tokens: int) -> list[str]:
         kept.insert(0, unit)
         total += unit_tokens
     return kept
-

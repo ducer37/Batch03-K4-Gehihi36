@@ -117,14 +117,7 @@ class QdrantDenseIndex:
                 {
                     "id": index + 1,
                     "vector": vector,
-                    "payload": {
-                        "chunk_index_internal": index,
-                        "chunk_id": chunk.chunk_id,
-                        "source_id": chunk.source_id,
-                        "authority": chunk.authority,
-                        "chunk_kind": chunk.chunk_kind,
-                        "thread_id": chunk.thread_id,
-                    },
+                    "payload": _chunk_payload(index, chunk),
                 }
             )
         self._request("PUT", f"/collections/{self.config.collection}/points?wait=true", {"points": points})
@@ -145,3 +138,40 @@ def _extract_vector_size(collection_response: dict) -> int | None:
             if isinstance(first_vector, dict) and isinstance(first_vector.get("size"), int):
                 return first_vector["size"]
     return None
+
+
+def _chunk_payload(index: int, chunk: Chunk) -> dict:
+    metadata = chunk.metadata or {}
+    payload = {
+        "chunk_index_internal": index,
+        "chunk_id": chunk.chunk_id,
+        "source_id": chunk.source_id,
+        "source_kind": metadata.get("source_kind"),
+        "authority": chunk.authority,
+        "chunk_kind": chunk.chunk_kind,
+        "title": chunk.title,
+        "excerpt": _excerpt(chunk.display_text),
+        "guild_id": chunk.guild_id,
+        "channel_id": chunk.channel_id,
+        "thread_id": chunk.thread_id,
+        "message_id": chunk.message_id,
+        "parent_message_id": chunk.parent_message_id,
+        "discord_deep_link": chunk.discord_deep_link,
+        "external_urls": list(chunk.external_urls or []),
+        "created_at": chunk.created_at,
+        "course": metadata.get("course"),
+        "category": metadata.get("category"),
+        "forum_channel_id": metadata.get("forum_channel_id"),
+        "forum_channel_name": metadata.get("forum_channel_name"),
+        "class_name": metadata.get("class_name"),
+        "synced_at": metadata.get("synced_at"),
+        "content_hash": metadata.get("content_hash"),
+    }
+    return {key: value for key, value in payload.items() if value is not None and value != ""}
+
+
+def _excerpt(text: str, max_length: int = 420) -> str:
+    compact = " ".join((text or "").split())
+    if len(compact) <= max_length:
+        return compact
+    return compact[: max_length - 3].rstrip() + "..."

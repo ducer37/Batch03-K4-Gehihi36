@@ -23,6 +23,7 @@ def main() -> None:
     parser.add_argument("--guild-id", default=os.getenv("DISCORD_SERVER_ID", ""), help="Discord guild/server id.")
     parser.add_argument("--channel-id", action="append", dest="channel_ids", help="Only sync this allowlisted channel id.")
     parser.add_argument("--limit", type=int, default=int(os.getenv("DISCORD_SYNC_LIMIT", "500")))
+    parser.add_argument("--replace", action="store_true", help="Replace the output snapshot with this sync result.")
     args = parser.parse_args()
 
     token = os.getenv("DISCORD_BOT_TOKEN")
@@ -65,6 +66,18 @@ async def _run_sync(*, token: str, guild_id: str, args: argparse.Namespace) -> N
         all_records = []
         for channel_config in channels:
             discord_channel = guild.get_channel(int(channel_config.channel_id))
+            if channel_config.thread_id:
+                try:
+                    discord_channel = client.get_channel(int(channel_config.thread_id)) or await client.fetch_channel(
+                        int(channel_config.thread_id)
+                    )
+                except Exception:
+                    discord_channel = discord_channel
+            if discord_channel is None:
+                try:
+                    discord_channel = await client.fetch_channel(int(channel_config.channel_id))
+                except Exception:
+                    discord_channel = None
             if discord_channel is None:
                 print(f"Skip {channel_config.name}: channel {channel_config.channel_id} not found or inaccessible.")
                 continue
@@ -76,8 +89,13 @@ async def _run_sync(*, token: str, guild_id: str, args: argparse.Namespace) -> N
             all_records.extend(records)
             print(f"Synced {len(records)} records from #{channel_config.name}.")
 
-        records, inserted, updated = store.upsert(all_records)
-        print(f"Snapshot saved to {args.output}. Total={len(records)}, inserted={inserted}, updated={updated}.")
+        if args.replace:
+            all_records.sort(key=lambda item: (str(item.get("created_at") or ""), str(item.get("source_id") or "")))
+            store.save(all_records)
+            print(f"Snapshot replaced at {args.output}. Total={len(all_records)}.")
+        else:
+            records, inserted, updated = store.upsert(all_records)
+            print(f"Snapshot saved to {args.output}. Total={len(records)}, inserted={inserted}, updated={updated}.")
         await client.close()
 
     await client.start(token)
@@ -85,4 +103,3 @@ async def _run_sync(*, token: str, guild_id: str, args: argparse.Namespace) -> N
 
 if __name__ == "__main__":
     main()
-

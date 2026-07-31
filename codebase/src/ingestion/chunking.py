@@ -62,6 +62,7 @@ def _chunk_thread(document: SourceDocument, raw: dict[str, Any]) -> list[Chunk]:
                 document=document,
                 parts=[text],
                 chunk_kind="thread_reply",
+                chunk_id_label=f"thread_reply-{comment_index:03d}",
                 message_id=message_id,
                 parent_message_id=raw.get("message_id") or f"{document.source_id}-post",
                 context_prefix=embedding_prefix,
@@ -103,12 +104,14 @@ def _make_chunks(
     message_id: Any,
     parent_message_id: Any,
     context_prefix: str,
+    chunk_id_label: str | None = None,
 ) -> list[Chunk]:
     clean_parts = [normalize_text(part) for part in parts if normalize_text(part)]
     total = len(clean_parts)
     chunks: list[Chunk] = []
+    chunk_id_label = chunk_id_label or chunk_kind
     for index, part in enumerate(clean_parts, start=1):
-        chunk_id = f"{document.source_id}-{chunk_kind}-{index:03d}"
+        chunk_id = f"{document.source_id}-{chunk_id_label}-{index:03d}"
         embedding_text = f"passage: {context_prefix}\n{part}" if context_prefix else f"passage: {part}"
         chunks.append(
             Chunk(

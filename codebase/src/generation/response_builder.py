@@ -33,7 +33,12 @@ class ResponseBuilder:
             if top.external_urls:
                 answer += f"\nLink gốc: {top.external_urls[0]}"
         elif analysis.intent == "find_sharing_thread":
-            lines = ["Mình tìm thấy các thread Chia sẻ có thể hữu ích:"]
+            heading = (
+                "Mình tìm thấy các thread/thông báo trong diễn đàn phù hợp:"
+                if top.authority == "official"
+                else "Mình tìm thấy các thread Chia sẻ có thể hữu ích:"
+            )
+            lines = [heading]
             for index, item in enumerate(retrieved[:3], start=1):
                 chunk = item.chunk
                 lines.append(f"{index}. {chunk.title} - {_excerpt(chunk.display_text)} [source: {chunk.chunk_id}]")

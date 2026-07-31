@@ -10,7 +10,7 @@ from typing import Any, Iterable
 MENTION_RE = re.compile(r"<@!?\d+>|<@&\d+>")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]")
 EMOJI_ONLY_RE = re.compile(r"^[\W_]+$", re.UNICODE)
-URL_RE = re.compile(r"https?://[^\s<>()]+")
+URL_RE = re.compile(r"https?://[^\s<>()\[\]]+")
 
 TRIVIAL_TEXT = {"ok", "okay", "cam on", "thanks", "thank you", "+1"}
 OFFICIAL_ROLE_NAMES = {
@@ -62,6 +62,7 @@ class DiscordSourceConfig:
     forum_channel_name: str | None = None
     class_name: str | None = None
     thread_id: str | None = None
+    allow_bot_messages: bool = False
 
 
 def message_to_snapshot_record(
@@ -71,7 +72,7 @@ def message_to_snapshot_record(
     synced_at: str | None = None,
 ) -> dict[str, Any] | None:
     content = message_full_text(message)
-    if should_skip_message(message, content):
+    if should_skip_message(message, content, allow_bot=config.allow_bot_messages):
         return None
 
     guild_id = str(getattr(getattr(message, "guild", None), "id", "") or "")
@@ -121,7 +122,7 @@ def thread_to_snapshot_record(
     usable_messages = [
         message
         for message in messages
-        if not should_skip_message(message, message_full_text(message))
+        if not should_skip_message(message, message_full_text(message), allow_bot=config.allow_bot_messages)
     ]
     if not usable_messages:
         return None
@@ -190,9 +191,9 @@ def message_full_text(message: Any) -> str:
     return clean_text("\n".join(part for part in [content, *attachments] if part))
 
 
-def should_skip_message(message: Any, content: str) -> bool:
+def should_skip_message(message: Any, content: str, *, allow_bot: bool = False) -> bool:
     author = getattr(message, "author", None)
-    if getattr(author, "bot", False):
+    if getattr(author, "bot", False) and not allow_bot:
         return True
     stripped = content.strip()
     if not stripped:

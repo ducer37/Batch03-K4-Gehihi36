@@ -20,6 +20,7 @@ class ChannelConfig:
     forum_channel_name: str | None = None
     class_name: str | None = None
     thread_id: str | None = None
+    allow_bot_messages: bool = False
     allow_search: bool = True
     allow_sync: bool = True
 
@@ -163,6 +164,7 @@ def _channel_payload(item: dict[str, Any]) -> dict[str, Any]:
         "forum_channel_name": _optional_str(item.get("forum_channel_name") or item.get("forum_channel")),
         "class_name": _optional_str(item.get("class_name") or item.get("class")),
         "thread_id": _optional_str(item.get("thread_id")),
+        "allow_bot_messages": bool(item.get("allow_bot_messages", False)),
         "allow_search": bool(item.get("allow_search", True)),
         "allow_sync": bool(item.get("allow_sync", True)),
     }
