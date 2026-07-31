@@ -1,5 +1,6 @@
-import { DatabaseZap, MessageSquarePlus, RefreshCw } from "lucide-react";
+import { DatabaseZap, MessageSquarePlus, Play, RefreshCw, TestTube2 } from "lucide-react";
 import { DecisionBadge, SyncBadge } from "./Badges";
+import type { DemoTestCase } from "../data/demoTestCases";
 import type { ChatSession, SyncSummary } from "../types";
 
 interface Props {
@@ -7,12 +8,26 @@ interface Props {
   activeId: string;
   sync: SyncSummary;
   apiOnline: boolean;
+  demoCases: DemoTestCase[];
   onSelectSession: (id: string) => void;
   onNewChat: () => void;
   onSync: () => void;
+  onUseDemoCase: (question: string) => void;
+  onRunDemoCase: (question: string) => void;
 }
 
-export function ScopeSidebar({ sessions, activeId, sync, apiOnline, onSelectSession, onNewChat, onSync }: Props) {
+export function ScopeSidebar({
+  sessions,
+  activeId,
+  sync,
+  apiOnline,
+  demoCases,
+  onSelectSession,
+  onNewChat,
+  onSync,
+  onUseDemoCase,
+  onRunDemoCase,
+}: Props) {
   return (
     <aside className="border-r border-line bg-[#ECE8DE] p-4 xl:h-screen xl:overflow-y-auto">
       <div className="mb-5 flex items-center justify-between">
@@ -46,6 +61,46 @@ export function ScopeSidebar({ sessions, activeId, sync, apiOnline, onSelectSess
           <RefreshCw className={sync.status === "syncing" ? "animate-spin" : ""} size={16} />
           Refresh index state
         </button>
+      </section>
+
+      <section className="sidebar-section">
+        <div className="flex items-center justify-between gap-3">
+          <h2>Demo test cases</h2>
+          <TestTube2 className="text-blurple" size={17} />
+        </div>
+        <p className="text-xs leading-5 text-ink/55">Chọn nhanh câu hỏi và expected output để demo RAG.</p>
+        <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+          {demoCases.map((testCase) => (
+            <article key={testCase.id} className="demo-case-card">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="demo-case-group">{testCase.group}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    className="mini-action"
+                    type="button"
+                    onClick={() => onUseDemoCase(testCase.question)}
+                    title="Đưa câu hỏi vào ô nhập"
+                  >
+                    Use
+                  </button>
+                  <button
+                    className="mini-action mini-action-run"
+                    type="button"
+                    onClick={() => onRunDemoCase(testCase.question)}
+                    title="Chạy test case này"
+                  >
+                    <Play size={12} />
+                    Run
+                  </button>
+                </div>
+              </div>
+              <p className="text-sm font-semibold leading-5 text-ink">{testCase.question}</p>
+              <p className="mt-2 rounded-[6px] bg-[#ECE8DE] px-2 py-1.5 text-xs leading-5 text-ink/65">
+                {testCase.expected}
+              </p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="sidebar-section">

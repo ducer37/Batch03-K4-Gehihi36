@@ -96,6 +96,22 @@ input:focus-visible {
     @apply border-blurple/30 bg-[#FCFBF7] shadow-sm;
   }
 
+  .demo-case-card {
+    @apply rounded-[8px] border border-line bg-[#FCFBF7] p-3 transition hover:border-blurple/30 hover:shadow-sm;
+  }
+
+  .demo-case-group {
+    @apply rounded-full border border-line bg-paper px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink/50;
+  }
+
+  .mini-action {
+    @apply inline-flex min-h-7 items-center gap-1 rounded-[6px] border border-line bg-paper px-2 text-xs font-semibold text-ink/65 transition hover:border-blurple/35 hover:text-blurple;
+  }
+
+  .mini-action-run {
+    @apply bg-ink text-paper hover:border-ink hover:text-paper;
+  }
+
   .scope-chip {
     @apply rounded-[8px] border border-line bg-paper px-3 py-2 font-mono text-xs text-ink/65;
   }

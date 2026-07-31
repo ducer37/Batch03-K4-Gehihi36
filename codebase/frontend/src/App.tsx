@@ -4,6 +4,7 @@ import { ChatPanel } from "./components/ChatPanel";
 import { InspectorPanel } from "./components/InspectorPanel";
 import { ScopeSidebar } from "./components/ScopeSidebar";
 import { findMockResponse, mockResponses, syncSummary } from "./data/mockKnowledge";
+import { demoTestCases } from "./data/demoTestCases";
 import type { ChatSession, InspectorTab, Scope, SyncSummary } from "./types";
 
 const defaultRuntimeScope: Scope = {
@@ -96,6 +97,10 @@ function App() {
       streamRef.current = null;
     }
     setSessions((current) => current.map((item) => (item.id === activeId ? { ...item, is_streaming: false } : item)));
+  };
+
+  const useDemoCase = (question: string) => {
+    setInput(question);
   };
 
   const submitQuery = async (nextQuery = input) => {
@@ -205,9 +210,12 @@ function App() {
           activeId={activeId}
           sync={sync}
           apiOnline={apiOnline}
+          demoCases={demoTestCases}
           onSelectSession={setActiveId}
           onNewChat={startNewChat}
           onSync={syncDiscordData}
+          onUseDemoCase={useDemoCase}
+          onRunDemoCase={submitQuery}
         />
         <ChatPanel
           session={activeSession}
