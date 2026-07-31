@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .core.env import load_dotenv_if_available
 from .core.scope import ScopeRegistry
+from .core.step_trace import render_step
 from .engine import RagEngine
 from .llm.interfaces import LLMGenerationError
 from .llm.openai_compatible import OpenAICompatibleGenerator
@@ -17,6 +18,8 @@ from .retrieval.hybrid import HybridRetriever, VectorStoreProvider
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
     load_dotenv_if_available()
 
     parser = argparse.ArgumentParser(description="Run AI Engine policy layer over the deterministic RAG core.")
@@ -55,6 +58,11 @@ def main() -> None:
     parser.add_argument("--channel-id", action="append", dest="channel_ids", help="Allowed channel id to restrict search.")
     parser.add_argument("--thread-id", help="Specific thread id for thread summary/follow-up.")
     parser.add_argument("--scope-config", help="Optional JSON file with allowed Discord scopes/channels.")
+    parser.add_argument(
+        "--no-steps",
+        action="store_true",
+        help="Hide the live pipeline timeline and print only the JSON response.",
+    )
     args = parser.parse_args()
 
     embedding_provider: EmbeddingProvider = "hashing-test" if args.local_embeddings else args.embedding_provider
@@ -84,7 +92,23 @@ def main() -> None:
         "channel_ids": args.channel_ids or [],
         "thread_id": args.thread_id,
     }
-    response = engine.handle_query(args.query, mode=args.mode, scope=scope, thread_id=args.thread_id)
+    show_steps = not args.no_steps
+    if show_steps:
+        print(f"Pipeline: {args.query}", file=sys.stderr)
+
+    def print_step(step) -> None:
+        for line in render_step(step.to_dict()):
+            print(line, file=sys.stderr, flush=True)
+
+    response = engine.handle_query(
+        args.query,
+        mode=args.mode,
+        scope=scope,
+        thread_id=args.thread_id,
+        on_step=print_step if show_steps else None,
+    )
+    if show_steps:
+        print("", file=sys.stderr)
     print(json.dumps(response.to_dict(), ensure_ascii=False, indent=2))
 
 

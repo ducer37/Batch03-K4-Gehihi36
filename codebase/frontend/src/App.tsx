@@ -172,7 +172,7 @@ function App() {
               ...next,
               id: pending.id,
               streamed_answer: item.streamed_answer || next.answer,
-              trace_steps: item.trace_steps,
+              trace_steps: next.trace_steps?.length ? next.trace_steps : item.trace_steps,
               is_streaming: false,
             }
           : item,

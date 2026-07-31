@@ -77,7 +77,14 @@ export interface SyncSummary {
   status: SyncStatus;
 }
 
+export type StepStatus = "ok" | "warn" | "stop" | "error" | "skip";
+
 export interface StreamStep {
+  order?: number;
+  step_id?: string;
   label: string;
   detail: string;
+  status?: StepStatus;
+  duration_ms?: number;
+  data?: Record<string, unknown>;
 }

@@ -1,4 +1,13 @@
-import type { ChatSession, FreshIndexResponse, RetrievalResult, Scope, SourceMode, StreamStep, SyncSummary } from "./types";
+import type {
+  ChatSession,
+  FreshIndexResponse,
+  RetrievalResult,
+  Scope,
+  SourceMode,
+  StepStatus,
+  StreamStep,
+  SyncSummary,
+} from "./types";
 
 interface EngineResponse {
   decision: "ANSWER" | "CLARIFY" | "ABSTAIN";
@@ -8,6 +17,7 @@ interface EngineResponse {
   results: Array<Record<string, unknown>>;
   metrics: Record<string, unknown>;
   query_analysis: Record<string, unknown>;
+  steps?: Array<Record<string, unknown>>;
 }
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "";
@@ -58,7 +68,7 @@ export async function streamChat(
     for (const rawEvent of events) {
       const parsed = parseSseEvent(rawEvent);
       if (!parsed) continue;
-      if (parsed.event === "step") handlers.onStep?.(parsed.data as StreamStep);
+      if (parsed.event === "step") handlers.onStep?.(toStep(parsed.data as Record<string, unknown>));
       if (parsed.event === "token") handlers.onToken?.(asString((parsed.data as Record<string, unknown>).text));
       if (parsed.event === "error") throw new Error(asString((parsed.data as Record<string, unknown>).message) || "Stream failed");
       if (parsed.event === "final") finalSession = engineResponseToSession(parsed.data as EngineResponse, question);
@@ -137,7 +147,28 @@ function engineResponseToSession(response: EngineResponse, query: string): ChatS
         : {},
     },
   };
-  return { ...output, streamed_answer: output.answer };
+  return {
+    ...output,
+    streamed_answer: output.answer,
+    trace_steps: (response.steps ?? []).map(toStep),
+  };
+}
+
+function toStep(raw: Record<string, unknown>): StreamStep {
+  return {
+    order: typeof raw.order === "number" ? raw.order : undefined,
+    step_id: asString(raw.step_id) || undefined,
+    label: asString(raw.label) || "Step",
+    detail: asString(raw.detail),
+    status: asStepStatus(raw.status),
+    duration_ms: asNumber(raw.duration_ms),
+    data: typeof raw.data === "object" && raw.data ? (raw.data as Record<string, unknown>) : {},
+  };
+}
+
+function asStepStatus(value: unknown): StepStatus {
+  if (value === "warn" || value === "stop" || value === "error" || value === "skip") return value;
+  return "ok";
 }
 
 function resultToUi(item: Record<string, unknown>): RetrievalResult {

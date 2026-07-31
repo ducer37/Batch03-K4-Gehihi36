@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import queue
+import threading
 import time
 import json
 from dataclasses import dataclass
@@ -191,35 +193,87 @@ def create_app() -> FastAPI:
 
 
 def _stream_chat_response(cache: EngineCache, request: ChatRequest):
+    """Stream the engine's real pipeline steps as they happen, then the answer tokens.
+
+    ``handle_query`` is synchronous, so it runs on a worker thread and pushes each
+    finished step into a queue that this generator drains live.
+    """
     started = time.perf_counter()
     yield _sse("start", {"message": "Đã nhận câu hỏi", "question": request.question})
-    yield _sse("step", {"label": "Load fresh index", "detail": "Đang mở snapshot và kiểm tra cache engine."})
 
-    try:
-        engine = cache.get_engine(use_llm=request.use_llm)
-        yield _sse("step", {"label": "Query understanding", "detail": f"Mode: {request.mode}"})
-        yield _sse("step", {"label": "Scope routing", "detail": "Áp dụng allowlist/scope config hiện tại."})
+    events: "queue.Queue[dict[str, Any] | None]" = queue.Queue()
+    outcome: dict[str, Any] = {}
 
-        response = engine.handle_query(
-            request.question,
-            mode=_engine_mode(request.mode),
-            thread_id=request.thread_id,
-            scope=_scope_payload(request.scope, include_filters=request.mode == "selected_channel"),
-        )
-        payload = response.to_dict()
-        payload["metrics"] = _with_runtime_metrics(payload.get("metrics") or {}, started, request.question, payload.get("answer", ""))
+    def run_engine() -> None:
+        try:
+            load_started = time.perf_counter()
+            engine = cache.get_engine(use_llm=request.use_llm)
+            events.put(
+                _step_event(
+                    order=0,
+                    step_id="load_index",
+                    label="Nạp index",
+                    detail="Snapshot đã sẵn sàng, engine dùng lại cache nếu snapshot chưa đổi.",
+                    duration_ms=max(0, int((time.perf_counter() - load_started) * 1000)),
+                    data={"snapshot": cache.config.snapshot_path.name, "use_llm": bool(request.use_llm or cache.config.use_llm)},
+                )
+            )
+            outcome["response"] = engine.handle_query(
+                request.question,
+                mode=_engine_mode(request.mode),
+                thread_id=request.thread_id,
+                scope=_scope_payload(request.scope, include_filters=request.mode == "selected_channel"),
+                on_step=lambda step: events.put(step.to_dict()),
+            )
+        except Exception as exc:
+            outcome["error"] = str(exc)
+        finally:
+            events.put(None)
 
-        yield _sse("step", {"label": "Hybrid retrieval", "detail": f"Lấy {len(payload.get('results') or [])} kết quả liên quan."})
-        yield _sse("step", {"label": "Sufficiency gate", "detail": f"Decision: {payload.get('decision')}"})
-        yield _sse("step", {"label": "Citation verification", "detail": f"Citations: {len(payload.get('citations') or [])}"})
+    worker = threading.Thread(target=run_engine, daemon=True)
+    worker.start()
 
-        for token in _answer_tokens(str(payload.get("answer") or "")):
-            yield _sse("token", {"text": token})
-            time.sleep(0.015)
+    while True:
+        step = events.get()
+        if step is None:
+            break
+        yield _sse("step", step)
 
-        yield _sse("final", payload)
-    except Exception as exc:
-        yield _sse("error", {"message": str(exc)})
+    worker.join()
+
+    if "error" in outcome:
+        yield _sse("error", {"message": outcome["error"]})
+        return
+
+    payload = outcome["response"].to_dict()
+    payload["metrics"] = _with_runtime_metrics(payload.get("metrics") or {}, started, request.question, payload.get("answer", ""))
+
+    for token in _answer_tokens(str(payload.get("answer") or "")):
+        yield _sse("token", {"text": token})
+        time.sleep(0.015)
+
+    yield _sse("final", payload)
+
+
+def _step_event(
+    *,
+    order: int,
+    step_id: str,
+    label: str,
+    detail: str,
+    duration_ms: int,
+    status: str = "ok",
+    data: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "order": order,
+        "step_id": step_id,
+        "label": label,
+        "status": status,
+        "detail": detail,
+        "duration_ms": duration_ms,
+        "data": data or {},
+    }
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:

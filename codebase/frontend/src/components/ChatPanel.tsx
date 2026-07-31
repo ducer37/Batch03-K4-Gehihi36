@@ -1,6 +1,7 @@
 import { Bot, Clipboard, Loader2, Search, Send, StopCircle, Zap } from "lucide-react";
 import { quickPrompts } from "../data/mockKnowledge";
 import { DecisionBadge, SyncBadge } from "./Badges";
+import { PipelineTimeline } from "./PipelineTimeline";
 import type { ChatSession, SyncSummary } from "../types";
 
 interface Props {
@@ -75,22 +76,10 @@ export function ChatPanel({ session, input, sync, apiOnline, onInputChange, onSu
                   </p>
                 )}
 
-                {session.trace_steps && session.trace_steps.length > 0 && (
-                  <div className="mt-5 rounded-[8px] border border-line bg-[#F4F1EA] p-3">
-                    <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/45">Pipeline log</p>
-                    <div className="space-y-2">
-                      {session.trace_steps.map((step, index) => (
-                        <div key={`${step.label}-${index}`} className="flex gap-2 text-sm leading-5">
-                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blurple" />
-                          <p>
-                            <span className="font-semibold">{step.label}</span>
-                            <span className="text-ink/62"> - {step.detail}</span>
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <PipelineTimeline
+                  steps={session.trace_steps ?? []}
+                  isRunning={session.is_streaming && !(session.trace_steps ?? []).some((step) => step.step_id === "decision")}
+                />
               </article>
             </>
           ) : (

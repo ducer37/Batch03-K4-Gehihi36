@@ -35,6 +35,7 @@ class TraceLogger:
             "citation_valid": getattr(verification, "valid", None),
             "verified_urls": getattr(verification, "verified_urls", []),
             "verified_dates": getattr(verification, "verified_dates", []),
+            "steps": response.steps,
         }
         try:
             with self.trace_path.open("a", encoding="utf-8") as file:

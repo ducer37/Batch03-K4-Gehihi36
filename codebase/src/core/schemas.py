@@ -172,6 +172,7 @@ class EngineResponse:
     results: list[dict[str, Any]] = field(default_factory=list)
     query_analysis: dict[str, Any] = field(default_factory=dict)
     metrics: dict[str, Any] = field(default_factory=dict)
+    steps: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
