@@ -16,6 +16,11 @@ SUPPORT_STOPWORDS = {
     "khi",
     "nào",
     "ngày",
+    "lịch",
+    "lich",
+    "cuối",
+    "khóa",
+    "khoa",
     "cho",
     "mình",
     "xin",
@@ -25,6 +30,17 @@ SUPPORT_STOPWORDS = {
     "chia",
     "sẻ",
     "link",
+    "diễn",
+    "ra",
+    "lúc",
+    "mấy",
+    "giờ",
+    "đâu",
+    "theo",
+    "thông",
+    "báo",
+    "hôm",
+    "nay",
 }
 
 
@@ -68,4 +84,3 @@ def has_direct_overlap(query: str, retrieved: list[RetrievedChunk]) -> bool:
     overlap = [term for term in query_terms if term.lower() in top_text]
     required_overlap = 1 if len(query_terms) <= 2 else 2
     return len(overlap) >= required_overlap
-

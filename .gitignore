@@ -5,3 +5,4 @@ codebase/.env
 __pycache__/
 *.pyc
 .pytest_cache/
+codebase/traces/*.jsonl

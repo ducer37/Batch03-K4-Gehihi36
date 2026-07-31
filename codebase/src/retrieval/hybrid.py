@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -116,7 +117,7 @@ class HybridRetriever:
         candidate_indices = self._candidate_indices(filters)
         dense_results = self.dense.search(query, top_k=config.dense_top_k, candidates=candidate_indices)
         lexical_results = self.lexical.search(query, top_k=config.lexical_top_k, candidates=candidate_indices)
-        fused = self._rrf(dense_results, lexical_results, filters, config)
+        fused = self._rrf(query, dense_results, lexical_results, filters, config)
         limited = self._limit_per_group(fused[: config.fused_top_k], max_chunks_per_thread=config.max_chunks_per_thread)
         return limited[: config.context_top_k]
 
@@ -135,6 +136,7 @@ class HybridRetriever:
 
     def _rrf(
         self,
+        query: str,
         dense_results: list[tuple[int, float]],
         lexical_results: list[tuple[int, float]],
         filters: RetrievalFilters,
@@ -155,6 +157,9 @@ class HybridRetriever:
             for index in list(scores):
                 if self.chunks[index].authority == filters.preferred_authority:
                     scores[index] *= config.preferred_authority_boost
+
+        for index in list(scores):
+            scores[index] += _exact_event_boost(query, self.chunks[index])
 
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
         results: list[RetrievedChunk] = []
@@ -187,3 +192,44 @@ def resolve_vector_store(provider: VectorStoreProvider) -> Literal["memory", "qd
     if provider == "auto":
         return "qdrant" if os.getenv("QDRANT_URL") else "memory"
     return provider
+
+
+def _exact_event_boost(query: str, chunk: Chunk) -> float:
+    normalized_query = _normalize_event_text(query)
+    normalized_text = _normalize_event_text(f"{chunk.title}\n{chunk.display_text}")
+    boost = 0.0
+
+    for event_name in ("workshop", "ws"):
+        for number in _event_numbers(normalized_query, event_name):
+            if _contains_event_number(normalized_text, event_name, number):
+                boost += 0.05
+
+    for event_name in ("office hours", "office hour", "oh"):
+        for number in _event_numbers(normalized_query, event_name):
+            if _contains_event_number(normalized_text, event_name, number):
+                boost += 0.05
+
+    if "mentor duty" in normalized_query and "mentor duty" in normalized_text:
+        boost += 0.04
+
+    return boost
+
+
+def _normalize_event_text(text: str) -> str:
+    normalized = text.lower()
+    normalized = re.sub(r"[\W_]+", " ", normalized, flags=re.UNICODE)
+    normalized = re.sub(r"\s+", " ", normalized).strip()
+    return normalized
+
+
+def _event_numbers(text: str, event_name: str) -> set[int]:
+    numbers = set()
+    pattern = rf"\b{re.escape(event_name)}\s*0*(\d+)\b"
+    for match in re.finditer(pattern, text):
+        numbers.add(int(match.group(1)))
+    return numbers
+
+
+def _contains_event_number(text: str, event_name: str, number: int) -> bool:
+    pattern = rf"\b{re.escape(event_name)}\s*0*{number}\b"
+    return re.search(pattern, text) is not None

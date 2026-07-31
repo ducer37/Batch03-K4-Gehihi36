@@ -23,6 +23,24 @@ DEADLINE_TERMS = {
     "cách nộp",
 }
 OFFICIAL_LINK_TERMS = {"link", "đường", "url", "form", "slide", "bài giảng", "tài liệu"}
+OFFICIAL_ANNOUNCEMENT_TERMS = {
+    "workshop",
+    "ws",
+    "office hours",
+    "office hour",
+    "mentor duty",
+    "ngân hàng đề",
+    "đề tài",
+    "zoom",
+    "điểm danh",
+    "diễn ra",
+    "lúc mấy giờ",
+    "mấy giờ",
+    "thời gian",
+    "địa điểm",
+    "đăng ký",
+    "chọn đề tài",
+}
 SHARING_TERMS = {
     "thread",
     "chia",
@@ -72,7 +90,7 @@ def classify_query(query: str, *, thread_id: str | None = None) -> QueryAnalysis
             clarify_question="Bạn muốn tìm thread Chia sẻ, link bài học, hay deadline/thông báo chính thức?",
         )
 
-    if _contains_any(normalized, DEADLINE_TERMS):
+    if _contains_any(normalized, DEADLINE_TERMS | OFFICIAL_ANNOUNCEMENT_TERMS):
         return QueryAnalysis(
             query=query,
             intent="find_deadline",
@@ -109,6 +127,9 @@ def _contains_any(text: str, terms: set[str]) -> bool:
 
 
 def _is_ambiguous(text: str, tokens: set[str]) -> bool:
-    if len(tokens) <= 2 and not _contains_any(text, DEADLINE_TERMS | SHARING_TERMS | OFFICIAL_LINK_TERMS):
+    if len(tokens) <= 2 and not _contains_any(
+        text,
+        DEADLINE_TERMS | OFFICIAL_ANNOUNCEMENT_TERMS | SHARING_TERMS | OFFICIAL_LINK_TERMS,
+    ):
         return True
     return any(re.search(pattern, text) for pattern in AMBIGUOUS_PATTERNS)
