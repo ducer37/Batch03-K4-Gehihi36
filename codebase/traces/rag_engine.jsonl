@@ -1,0 +1,1 @@
+{"query": "Deadline nộp AI Spec là khi nào?", "intent": "find_deadline", "required_authority": "official", "preferred_authority": null, "retrieved_sources": ["D001-announcement-001"], "selected_sources": ["D001-announcement-001"], "final_decision": "ANSWER", "reason_code": null, "citation_valid": true, "verified_urls": [], "verified_dates": ["23:59"]}

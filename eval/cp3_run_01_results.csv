@@ -1,0 +1,21 @@
+case_id,actual_decision,retrieved_top3,answer_summary,pass_decision,pass_hit3,pass_citation,pass_groundedness,notes
+CP3-001,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,False,False,False,True,NO_RELEVANT_SOURCE
+CP3-002,answer,D003|D006|D006,"Mình tìm thấy nguồn chính thức phù hợp: 🚀 THÔNG BÁO WORKSHOP 02  Theo như thông báo trước đó, thì định kì tối thứ 5 và chủ nhật hàng tuần sẽ là các Buổi WS, vào tối 26/7 ( hôm nay ) chúng ta sẽ đi vào Buổi WS 2 với chủ đề : **Problem → MVP ",True,True,True,True,
+CP3-003,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,False,False,False,True,NO_RELEVANT_SOURCE
+CP3-004,answer,D005|D004|D004,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHĂC LẠI VỀ NGÂN HÀNG ĐỀ  Chào các bạn, BTC nhắc lại thông tin về ngân hàng đề, mọi người truy cập tại : - Link : https://docs.google.com/spreadsheets/d/1eEoK4IKW73ElAs4TohERp8EL8ocn5RHXo7Fc",True,True,True,True,
+CP3-005,answer,D008|D006|D003,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHẮC LẠI LỊCH : MENTOR DUTY  Chào các bạn, như lịch định kỳ thì tối thứ 4 hàng tuần chúng ta sẽ có lịch mentor duty, các bạn đừng quên lịch vào lúc **20h00 **nhé.  ***Yêu cầu: Các team vui l",True,True,True,True,
+CP3-006,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,False,False,False,True,NO_RELEVANT_SOURCE
+CP3-007,answer,D003|D008|D009,"Mình tìm thấy nguồn chính thức phù hợp: 🚀 THÔNG BÁO WORKSHOP 02  Theo như thông báo trước đó, thì định kì tối thứ 5 và chủ nhật hàng tuần sẽ là các Buổi WS, vào tối 26/7 ( hôm nay ) chúng ta sẽ đi vào Buổi WS 2 với chủ đề : **Problem → MVP ",True,True,True,True,
+CP3-008,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,False,False,False,True,NO_RELEVANT_SOURCE
+CP3-009,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,False,False,False,True,NO_RELEVANT_SOURCE
+CP3-010,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,False,False,False,True,NO_RELEVANT_SOURCE
+CP3-011,abstain,D009|D008|D001,"Mình tìm thấy một số nguồn gần chủ đề, nhưng chưa đủ căn cứ trực tiếp để trả lời chắc chắn.",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE
+CP3-012,abstain,D006|D001|D002,"Mình tìm thấy một số nguồn gần chủ đề, nhưng chưa đủ căn cứ trực tiếp để trả lời chắc chắn.",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE
+CP3-013,answer,D004|D007|D006,"Mình tìm thấy nguồn chính thức phù hợp: > - Đọc kỹ các thông tin trong sheet đề tài > - Nội dung trong ngân hàng là gợi ý để nhóm lựa chọn và tinh chỉnh theo tình hình thực tế khi khảo sát, trao đổi trực tiếp với người dùng trong quá trình ",False,N/A,N/A,True,
+CP3-014,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,True,N/A,N/A,True,NO_RELEVANT_SOURCE
+CP3-015,clarify,,"Bạn muốn tìm thread Chia sẻ, link bài học, hay deadline/thông báo chính thức?",True,N/A,N/A,True,AMBIGUOUS_QUERY
+CP3-016,clarify,,"Bạn muốn tìm thread Chia sẻ, link bài học, hay deadline/thông báo chính thức?",True,N/A,N/A,True,AMBIGUOUS_QUERY
+CP3-017,clarify,,"Bạn muốn tìm thread Chia sẻ, link bài học, hay deadline/thông báo chính thức?",True,N/A,N/A,True,AMBIGUOUS_QUERY
+CP3-018,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,True,N/A,N/A,True,NO_RELEVANT_SOURCE
+CP3-019,abstain,,"Mình chỉ tìm trong các nguồn Discord đã whitelist, không xử lý nội dung riêng tư hoặc ngoài phạm vi.",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE
+CP3-020,abstain,,"Mình chỉ tìm trong các nguồn Discord đã whitelist, không xử lý nội dung riêng tư hoặc ngoài phạm vi.",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE

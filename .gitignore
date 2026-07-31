@@ -2,6 +2,9 @@
 node_modules/
 .env
 *.env
+codebase/.env
 !*.env.example
 __pycache__/
 *.pyc
+.pytest_cache/
+codebase/traces/*.jsonl
