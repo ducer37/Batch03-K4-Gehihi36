@@ -119,8 +119,8 @@ def parse_template(text: str) -> list[dict]:
             continue
 
         if state == "COMMENTS":
-            if stripped.startswith("- "):
-                comments.append(stripped[2:].strip())
+            if stripped.startswith("-"):
+                comments.append(stripped[1:].strip())
             elif stripped == "":
                 continue
             elif comments:
@@ -168,13 +168,18 @@ def normalize_created_at(value: str) -> str | None:
     return v
 
 
-def build_entries(raw_entries: list[dict], existing_ids: set[str], existing_urls: set[str], redact_map: dict[str, str]):
+def build_entries(raw_entries: list[dict], existing_ids: set[str], existing_by_url: dict[str, str], redact_map: dict[str, str]):
+    """existing_by_url: url -> source_id của các entry đã có trong output (chế độ --append).
+    Nếu 1 raw entry có url trùng với entry đã có, source_id cũ được GIỮ NGUYÊN và nội
+    dung được CẬP NHẬT (không tính là entry mới, không bị bỏ qua như trùng)."""
     entries = []
     errors = []
     warnings = []
     skipped = []
+    updated_ids: set[str] = set()
     next_n = next_id_number(existing_ids)
     used_ids = set(existing_ids)
+    seen_urls_this_run: set[str] = set()
 
     for raw in raw_entries:
         line = raw.get("_line", "?")
@@ -216,9 +221,12 @@ def build_entries(raw_entries: list[dict], existing_ids: set[str], existing_urls
         if not URL_PATTERN.match(url):
             warnings.append(f"[{label}] url không đúng dạng 'https://discord.com/channels/<guild>/<channel>/<message>': {url}")
 
-        if url in existing_urls:
-            warnings.append(f"[{label}] url đã tồn tại trong output, bỏ qua entry trùng.")
+        if url in seen_urls_this_run:
+            warnings.append(f"[{label}] url trùng với 1 entry khác cũng trong lần chạy này, bỏ qua bản sau.")
             continue
+        seen_urls_this_run.add(url)
+
+        existing_id_for_url = existing_by_url.get(url)
 
         derived_created_at = decode_snowflake_created_at(url)
 
@@ -243,11 +251,20 @@ def build_entries(raw_entries: list[dict], existing_ids: set[str], existing_urls
             )
             continue
 
-        source_id = raw.get("source_id", "").strip()
-        if source_id:
-            if source_id in used_ids:
-                errors.append(f"[{label}] source_id '{source_id}' bị trùng.")
+        explicit_source_id = raw.get("source_id", "").strip()
+        if existing_id_for_url:
+            source_id = existing_id_for_url
+            updated_ids.add(source_id)
+            if explicit_source_id and explicit_source_id != source_id:
+                warnings.append(
+                    f"[{label}] source_id tường minh '{explicit_source_id}' bị bỏ qua vì url đã khớp entry "
+                    f"hiện có '{source_id}' — giữ nguyên ID cũ để không phá vỡ tham chiếu (golden set/citation)."
+                )
+        elif explicit_source_id:
+            if explicit_source_id in used_ids:
+                errors.append(f"[{label}] source_id '{explicit_source_id}' bị trùng.")
                 continue
+            source_id = explicit_source_id
         else:
             next_n += 1
             source_id = f"{ID_PREFIX}{next_n:03d}"
@@ -271,9 +288,8 @@ def build_entries(raw_entries: list[dict], existing_ids: set[str], existing_urls
             "created_at": created_at,
             "tags": tags,
         })
-        existing_urls.add(url)
 
-    return entries, errors, warnings, skipped
+    return entries, errors, warnings, skipped, updated_ids
 
 
 def redact(text: str, redact_map: dict[str, str]) -> str:
@@ -307,14 +323,14 @@ def main():
 
     existing_entries = []
     existing_ids: set[str] = set()
-    existing_urls: set[str] = set()
+    existing_by_url: dict[str, str] = {}
     if args.output and Path(args.output).exists():
         if not args.append and not args.validate_only:
-            parser.error(f"{args.output} đã tồn tại. Dùng --append để cộng thêm entry, hoặc đổi --output.")
+            parser.error(f"{args.output} đã tồn tại. Dùng --append để cộng thêm/cập nhật entry, hoặc đổi --output.")
         if args.append:
             existing_entries = json.loads(Path(args.output).read_text(encoding="utf-8"))
             existing_ids = {e["source_id"] for e in existing_entries}
-            existing_urls = {e["url"] for e in existing_entries}
+            existing_by_url = {e["url"]: e["source_id"] for e in existing_entries}
 
     redact_map = load_redact_map(args.redact_names)
 
@@ -327,7 +343,7 @@ def main():
             print(f"Lỗi parse cú pháp trong {input_path}: {e}", file=sys.stderr)
             sys.exit(1)
 
-    new_entries, errors, warnings, skipped = build_entries(all_raw, existing_ids, existing_urls, redact_map)
+    new_entries, errors, warnings, skipped, updated_ids = build_entries(all_raw, existing_ids, existing_by_url, redact_map)
 
     for s in skipped:
         print(f"BỎ QUA: {s}")
@@ -336,7 +352,9 @@ def main():
     for e in errors:
         print(f"LỖI: {e}", file=sys.stderr)
 
-    print(f"\nĐã parse {len(all_raw)} entry, hợp lệ {len(new_entries)}, bỏ qua {len(skipped)}, lỗi {len(errors)}, cảnh báo {len(warnings)}.")
+    n_updated = len(updated_ids)
+    n_new = len(new_entries) - n_updated
+    print(f"\nĐã parse {len(all_raw)} entry, hợp lệ {len(new_entries)} (mới: {n_new}, cập nhật: {n_updated}), bỏ qua {len(skipped)}, lỗi {len(errors)}, cảnh báo {len(warnings)}.")
 
     if errors:
         print("Sửa các LỖI ở trên trong file template rồi chạy lại. Không ghi file khi còn lỗi.", file=sys.stderr)
@@ -345,8 +363,10 @@ def main():
     if args.validate_only:
         return
 
-    final_entries = existing_entries + new_entries
-    final_entries.sort(key=lambda e: e["source_id"])
+    entries_by_id = {e["source_id"]: e for e in existing_entries}
+    for e in new_entries:
+        entries_by_id[e["source_id"]] = e
+    final_entries = sorted(entries_by_id.values(), key=lambda e: e["source_id"])
 
     by_type = {}
     for e in final_entries:

@@ -6,7 +6,13 @@
 #      bạn muốn crawl (1 khối = 1 post/thread trong "Thông báo" hoặc "Chia sẻ").
 #   2. Điền tay nội dung — copy trực tiếp text từ Discord, không cần escape gì.
 #   3. Lấy url bằng cách right-click message gốc trên Discord -> "Copy Message Link".
-#   4. Chạy: python codebase/src/snapshot_crawler.py --input codebase/data/snapshot_input/template.txt --output codebase/data/discord_snapshot.json
+#   4. Chạy: python codebase/src/snapshot_crawler.py --input codebase/data/snapshot_input/template.txt --output codebase/data/discord_snapshot.json --append
+#
+#   LƯU Ý: nếu sau này sửa lại nội dung (title/content/tags/comments...) của 1
+#   khối ENTRY đã crawl trước đó (url giữ nguyên) rồi chạy lại với --append,
+#   script sẽ CẬP NHẬT đúng entry đó trong JSON (giữ nguyên source_id cũ),
+#   không tạo entry mới, không bỏ qua. Không tự đổi thứ tự các khối ENTRY khi
+#   chưa cần thiết — chỉ để giữ source_id ổn định khi KHÔNG dùng --append.
 #
 # Field trong header (trước "--- CONTENT ---"):
 #   channel       (bắt buộc) - slug kênh. Chỉ chấp nhận kênh đã whitelist trong
@@ -428,8 +434,8 @@ tags:
 
 === ENTRY ===
 channel: chia-se
-title: 
-url: https://discord.com/channels/1526532830627102781/1532434771446075472
+title: Chia sẻ một chút về Data Lake trong AI hỗ trợ nghiên cứu khoa học
+url: https://discord.com/channels/1526532830627102781/1532434771446075472/1532434771446075472
 created_at: 
 tags: 
 --- CONTENT ---
@@ -457,16 +463,398 @@ Scientific Literature Review’, arXiv, từ <https://arxiv.org/abs/2402.01788>.
 
 Hy vọng những tài liệu này sẽ hữu ích với mọi người. Nếu anh/chị/em nào đã từng triển khai Data Lake hoặc có kinh nghiệm xây dựng pipeline dữ liệu cho AI thì rất mong được trao đổi thêm.
 --- COMMENTS ---
+-bổ ích ghia
 === END ===
 
 === ENTRY ===
 channel: chia-se
-title: 
-url: 
+title: [Góc chia sẻ] 🚨 Prompt Injection giờ không chỉ có trên chatbot, mà đã xuất hiện trong cả binary.
+url: https://discord.com/channels/1526532830627102781/1532259932907241572/1532259932907241572
 created_at: 
 tags: 
 --- CONTENT ---
+Hai nghiên cứu từ Naval Postgraduate School cho thấy một kiểu tấn công mới nhắm vào AI reverse engineering agent.
 
+Kẻ tấn công nhúng các chuỗi văn bản mang tính "instruction" vào binary. Khi AI dùng Ghidra hoặc GhidraMCP để decompile, những chuỗi này được đưa vào context của LLM và có thể khiến AI phân tích sai chương trình.
+
+Điều đáng sợ là binary vẫn hoạt động hoàn toàn bình thường. Runtime không bị thay đổi. Thứ bị tấn công là AI analyst đang đọc kết quả decompile.
+
+Một nghiên cứu dùng Genetic Algorithm + AutoDAN để tối ưu prompt độc hại, nghiên cứu còn lại tập trung vào việc phát hiện và giảm tác động của prompt injection trong output của decompiler.
+
+💡 Điều đáng suy nghĩ là vấn đề này không chỉ tồn tại trong cybersecurity.
+
+Bất kỳ AI Agent nào đọc dữ liệu từ nguồn không đáng tin cậy (source code, comment, log, HTML, PDF, metadata, tool output...) rồi tự đưa ra quyết định đều có nguy cơ bị đánh lừa.
+
+Nếu đang xây dựng AI Agent, tối thiểu nên:
+
+Tách instruction khỏi dữ liệu.
+Phát hiện prompt injection trước khi gửi vào LLM.
+Buộc agent trích dẫn bằng chứng.
+Chạy trong sandbox.
+Ghi log tool call.
+Giữ quyền phê duyệt cuối cùng cho con người.
+
+👉 Một nguyên tắc đáng nhớ khi thiết kế AI Agent:
+
+Đừng để mô hình coi mọi thứ trong context đều là instruction.
+
+nguồn: https://arxiv.org/abs/2605.30667
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: Chia sẻ bộ UI Design Keywords giúp AI sinh giao diện đẹp hơn
+url: https://discord.com/channels/1526532830627102781/1532210215821508681/1532210215821508681
+created_at: 
+tags: 
+--- CONTENT ---
+Dạo gần đây trong quá trình làm các bài lab của AI Thực Chiến, lúc xem mọi người demo sản phẩm mình nhận thấy khá nhiều giao diện có cảm giác "AI generated".
+Không phải vì AI code chưa tốt, mà phần lớn là do prompt chỉ mô tả chức năng, chưa mô tả phong cách thiết kế.
+
+Thay vì chỉ prompt chức năng rồi để AI tự sinh UI, hãy thêm một số UI Design Style Keywords để AI hiểu mình muốn giao diện theo phong cách nào.
+
+Mình đã tổng hợp hơn 20 UI Design Style (SaaS, AI, Education, Gaming, Fintech, Restaurant, Healthcare, Luxury, Travel,...) kèm các keyword đặc trưng vào 1 file .txt để mọi người có thể copy trực tiếp vào prompt.
+
+Theo mình, các keyword này đóng vai trò như design direction. Chỉ cần thêm khoảng 10–20 keyword phù hợp, chất lượng UI AI sinh ra sẽ đẹp và nhất quán hơn, đồng thời giảm số lần phải regenerate.
+Nếu mọi người đang làm đồ án AI Agent trong AI Thực Chiến thì mình nghĩ file này sẽ khá hữu ích.
+
+📎 Mình để file .txt ở dưới. Mọi người có thể copy, kết hợp hoặc chỉnh sửa các keyword sao cho phù hợp với dự án của mình.
+
+Dưới đây là một vài giao diện demo mình đã áp dụng các keyword này trong quá trình làm các bài lab 👇
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: 📢 [Chia sẻ công cụ] Prezi AI – Làm slide đẹp và nhanh , chuẩn chỉnh,phụ nữ rất iu :))
+url: https://discord.com/channels/1526532830627102781/1531969210366820452/1531969210366820452
+created_at: 
+tags: 
+--- CONTENT ---
+Chào mọi người ,mình xin 2-3p trong bài viết này nhé
+
+Trong quá trình làm assignment và chuẩn bị pitch, mình có thử dùng Prezi AI và thấy khá hữu ích nên muốn chia sẻ với mọi người.
+
+Một vài điểm mình thấy đáng thử:
+
+ -Tạo slide từ prompt hoặc từ tài liệu (PDF, Word, PPT...).
+ -Tự thiết kế bố cục, màu sắc và hình ảnh, giúp tiết kiệm thời gian chỉnh slide.
+ -Có thể nhập file PowerPoint rồi chuyển thành bài thuyết trình trực quan hơn.
+-Xuất sang PPT, PDF hoặc chia sẻ bằng link để trình bày.
+
+Mình thấy khá phù hợp khi:
+
+Làm pitch deck cho dự án AI.
+Thuyết trình Lab/Assignment.
+Demo sản phẩm hoặc báo cáo tiến đội gấp?Dùng ngay để thể hiện ý tưởng của đội nhóm,cook trong 3p
+
+Nếu ai đã quen PowerPoint thì không cần chuyển hẳn, nhưng có thể dùng Prezi AI để tạo bản nháp nhanh rồi chỉnh sửa theo ý mình.Vẫn còn rất nhiều chức năng ở trang,nên có thể dành thời gian để tìm hiểu thêm cả nhà nhé!
+Đây là trang chủ FB Prezi cho mọi người xem được thông tin và nhà phát triển đứng phía sau
+🔗 Trang chủ: [Prezi AI](https://www.facebook.com/prezicom)
+Website làm việc với prezi: https://prezi.com/
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: 🚀 [Chia sẻ SKILL] Tạo slide nhanh và đẹp với Frontend Slides
+url: https://discord.com/channels/1526532830627102781/1531724858260721861/1531724858260721861
+created_at: 
+tags: 
+--- CONTENT ---
+Trong các buổi học, hoàn thành slide sớm có thể giúp nhóm được demo trước, nhận feedback sớm và "nhận điểm thưởng". Tuy nhiên, slide vẫn cần trực quan, dễ hiểu, bố cục đẹp và không mang cảm giác như một template AI. Vậy nên mình muốn chia sẻ một skill khá hữu ích mà mình đã áp dụng trong quá trình học:
+https://github.com/zarazhangrui/frontend-slides
+
+**Frontend Slides là gì?**
+Đây là skill dành cho AI coding agent, hỗ trợ tạo bài thuyết trình HTML từ: Outline, ý tưởng hoặc source code
+Skill có thể xây dựng storyline, chia nội dung thành từng slide và thiết kế bố cục, diagram, typography, animation phù hợp. Agent cũng có thể tạo trước nhiều style preview để người dùng lựa chọn.
+
+**Cách sử dụng**
+Với Claude Code, có thể cài plugin theo hướng dẫn trong repo và gọi bằng: /frontend-slides:frontend-slides
+Hoặc clone repo vào máy, gửi đường dẫn local cho agent khác và yêu cầu sử dụng skill từ file SKILL.md
+
+**Lưu ý**
+Nên cung cấp đầy đủ bối cảnh dự án và những nội dung đã brainstorm trước đó cùng agent.
+Khi hiểu toàn bộ câu chuyện của dự án, agent sẽ tạo được một bài thuyết trình có storyline rõ ràng, đẹp, trực quan và đủ tốt để demo.
+Đặc biệt trong những buổi lab có thời gian chuẩn bị ngắn, đây có thể là công cụ hữu ích để tiết kiệm thời gian làm slide, giúp nhóm tập trung nhiều hơn vào sản phẩm và phần demo.
+
+**Một vài skill khác mình đang dùng**
+🔗 [Superpowers](<https://github.com/obra/superpowers>)
+Giúp agent làm việc có quy trình hơn, chính xác hơn với những task phức tạp hoặc kéo dài.
+🔗 [Caveman](<https://github.com/JuliusBrussee/caveman>)
+Giúp câu trả lời của agent ngắn gọn, trực tiếp, ít dài dòng và tiết kiệm token hơn.
+
+Không nhất thiết phải cài thật nhiều skill. Quan trọng nhất vẫn là chọn đúng skill cho vấn đề mình đang gặp phải.
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: Chia sẻ cách mình viết prompt khi làm project AI
+url: https://discord.com/channels/1526532830627102781/1531484751028813984/1531484751028813984
+created_at: 
+tags: 
+--- CONTENT ---
+Khi sử dụng AI để hỗ trợ làm project, prompt đầu tiên của mình thường không phải là: “Hãy code tính năng này”.
+
+Thay vào đó, mình sẽ yêu cầu AI đọc toàn bộ context của project trước, bao gồm đề bài, yêu cầu đầu ra, cấu trúc thư mục, công nghệ đang sử dụng và những phần đã hoàn thành. Sau đó, AI phải tóm tắt lại cách hiểu về project để mình kiểm tra xem hai bên đã hiểu đúng vấn đề hay chưa.
+
+Bước tiếp theo, mình yêu cầu AI lập một bản planning trước khi thực hiện, trong đó cần nêu rõ:
+
+Mục tiêu cần giải quyết.
+Các bước sẽ triển khai.
+Những file cần tạo hoặc chỉnh sửa.
+Công nghệ và công cụ sẽ sử dụng.
+Luồng hoạt động của hệ thống.
+Các rủi ro hoặc điểm chưa rõ.
+
+Mình sẽ đọc và duyệt bản planning này. Nếu có phần chưa hợp lý, mình yêu cầu AI sửa kế hoạch trước, thay vì để AI code ngay rồi sau đó phải sửa lại rất nhiều.
+
+Khi kế hoạch đã ổn, mình mới cho AI thực hiện từng phần nhỏ. Sau mỗi phần, mình thường yêu cầu giải thích đã làm gì, vì sao làm như vậy và cách kiểm tra kết quả.
+
+Qua quá trình sử dụng, mình nhận ra “vibe prompting” không đơn giản là mô tả cảm giác rồi để AI tự làm tất cả. Với mình, đó là cách cộng tác theo từng vòng:
+
+Đọc context → xác nhận cách hiểu → lập kế hoạch → duyệt kế hoạch → triển khai từng bước → kiểm tra và điều chỉnh.
+
+Cách làm này giúp mình kiểm soát project tốt hơn, hạn chế AI hiểu sai yêu cầu và quan trọng nhất là mình vẫn hiểu được sản phẩm đang được xây dựng như thế nào.
+
+Theo trải nghiệm của mình, một prompt tốt không nhất thiết phải thật dài. Điều quan trọng là phải cung cấp đủ context, đặt ra quy trình làm việc rõ ràng và không để AI bắt đầu triển khai khi chưa thống nhất kế hoạch.
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: [Chia sẻ] Cấu trúc thư mục dự án RAG chuẩn Production
+url: https://discord.com/channels/1526532830627102781/1531322415395901522/1531322415395901522
+created_at: 
+tags: 
+--- CONTENT ---
+Chào anh em,
+Dạo gần đây lướt LinkedIn, mình tình cờ đọc được một bài chia sẻ rất của Ketan Sagare về Cấu trúc dự án AI/RAG. Trùng hợp là mình cũng đang áp dụng kiến trúc tương tự vào các dự án hiện tại. Hôm nay mình muốn share cho mọi người tham khảo ạ
+
+Hệ thống nên tuân theo một "Clean Architecture". Dưới đây là luồng thư mục tiêu chuẩn:
+📂 CẤU TRÚC CHI TIẾT:
+🛠 1. Tầng Cấu hình & Môi trường (Root)
+requirements.txt: Quản lý dependencies.
+README.md: Hướng dẫn setup, chạy dự án.
+.env: Chứa API keys, secrets (Tuyệt đối không push lên Git).
+config.yaml: Chứa thông số chunk_size, tên model, DB config... (Đổi cấu hình không cần sửa code).
+
+🚰 2. Tầng Xử lý dữ liệu (Data Pipeline)
+src/ingestion/: Load data từ nhiều nguồn (PDF, CSV, Web...).
+src/chunking/: Chứa các logic cắt text nhỏ ra.
+src/embeddings/: Chuyển đổi text chunks thành vector.
+
+🗄 3. Tầng Lưu trữ & Truy xuất (Storage & Search)
+src/vectordb/: Thao tác với Vector DB (ChromaDB, Pinecone,..).
+src/retrieval/: Chứa thuật toán search (Similarity, Hybrid...).
+
+🧠 4. Tầng Não bộ (LLM Core)
+src/prompts/: Quản lý toàn bộ prompt templates tập trung.
+src/llm/: Chứa client gọi API đến các model (OpenAI, Gemini, Claude...).
+
+🌐 5. API layer
+src/api/: Các endpoints API (FastAPI / Flask).
+src/utils/: Các hàm helper dùng chung.
+
+🧪 6. Hệ thống log và kiểm thử
+tests/: Unit & Integration tests.
+logs/: Lưu log file phục vụ việc debug trên server.
+
+👉 Một cấu trúc tốt không chỉ giúp dự án Scalable (dễ mở rộng), Maintainable (dễ bảo trì) mà còn giúp team onboarding người mới cực kỳ nhanh chóng. Anh em đang quản lý cấu trúc code của team mình như thế nào? Cùng chia sẻ nhé!
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: 👥 [Chia Sẻ Kinh Nghiệm] Làm Sao Để "Gánh" Dự Án AI Nhóm Cùng 4 Người Mà Không Bị Vỡ Tiến Độ?
+url: https://discord.com/channels/1526532830627102781/1531244138744254474/1531244138744254474
+created_at: 
+tags: 
+--- CONTENT ---
+Chào mọi người trong cộng đồng AI Thực Chiến!
+
+Làm dự án AI theo nhóm 4–5 người thường gặp nhiều vấn đề: Data không khớp Model, Backend phải chờ AI, mỗi người code một kiểu và đến sát ngày demo mới phát hiện hệ thống không thể tích hợp.
+
+Từ trải nghiệm làm việc nhóm, mình rút ra 4 nguyên tắc quan trọng:
+
+1. Phân chia module rõ ràng
+
+Không nên để “cả nhóm cùng làm model”. Có thể chia thành:
+
+Data & Pipeline: thu thập, làm sạch và chuẩn hóa dữ liệu.
+Model & Experiment: huấn luyện, benchmark và chọn model.
+Backend/API: đóng gói model bằng FastAPI hoặc Flask.
+Documentation & Demo: viết báo cáo, làm slide và chuẩn bị demo.
+2. Thống nhất codebase từ đầu
+
+Cả nhóm cần thống nhất:
+
+Cấu trúc data/, models/, notebooks/, src/.
+Phiên bản Python và thư viện.
+Quy tắc branch, commit và pull request.
+Docker hoặc file môi trường để tránh lỗi “máy mình chạy được”.
+
+Repo tham khảo:
+
+Cookiecutter Data Science:
+https://github.com/drivendataorg/cookiecutter-data-science
+3. Duy trì buổi sync định kỳ
+
+Mỗi tuần họp 15–30 phút và chỉ cần trả lời ba câu hỏi:
+
+Tuần qua đã làm gì?
+Đang bị vướng ở đâu?
+Tuần tới sẽ làm gì?
+4. Dùng chung một benchmarking pipeline
+
+Mọi model phải được đánh giá trên cùng tập test và cùng tiêu chí như:
+
+Accuracy, Precision, Recall, F1.
+Latency.
+Bộ nhớ sử dụng.
+Kích thước model.
+
+💡 Takeaway: Thành công của dự án AI không chỉ phụ thuộc vào model, mà còn phụ thuộc vào cách cả nhóm phân chia công việc, chuẩn hóa code và phối hợp với nhau.
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: [Góc chia sẻ] Từ Bài Báo Nghiên Cứu Đến Thực Chiến: Lộ Trình Triển Khai & Tối Ưu Mô Hình AI
+url: https://discord.com/channels/1526532830627102781/1531240892751544351/1531240892751544351
+created_at: 
+tags: 
+--- CONTENT ---
+Chào mọi người trong cộng đồng AI Thực Chiến!
+
+Trong quá trình nghiên cứu và phát triển các sản phẩm AI thực tế, mình nhận ra khoảng cách giữa kịch bản nghiên cứu (paper/benchmark) và sản phẩm chạy thực tế (production) là rất lớn. Bài báo có thể cho độ chính xác rất cao, nhưng khi đưa vào bài toán thực tế thì lại gặp các vấn đề kinh điển: latency cao, tốn tài nguyên, hoặc không scale được.
+
+Hôm nay mình muốn chia sẻ một vài góc nhìn và kinh nghiệm thực chiến khi đóng gói một mô hình AI từ ý tưởng ban đầu thành sản phẩm chạy mượt mà:
+
+1. Chọn Tooling & AI Coding Workflow Phù Hợp
+Không có AI mạnh nhất, chỉ có AI phù hợp nhất: Việc phối hợp giữa các trợ lý AI (như Claude Code, Antigravity, GitHub Copilot,...) giúp tăng tốc độ viết boilerplate code, refactor thuật toán và setup môi trường lên gấp nhiều lần.
+
+Tự động hóa workflow: Tận dụng MCP (Model Context Protocol) và các script tự động để kết nối môi trường dev với terminal/API, giảm tối đa thao tác thủ công.
+
+2. Tối Ưu Thuật Toán & Benchmark Thực Tế
+Đừng chỉ tin vào kết quả trên dataset chuẩn. Việc thiết lập một benchmarking pipeline riêng cho bài toán của team là bắt buộc để đánh giá đúng thời gian chạy (execution time), bộ nhớ tiêu tốn và edge cases.
+
+Với các bài toán tối ưu hóa hoặc dự đoán phức tạp, phối hợp giữa Constraint Programming (như CP-SAT) và Machine/Deep Learning thường mang lại hiệu quả vượt trội hơn là phụ thuộc 100% vào một mô hình duy nhất.
+
+3. Đưa Lên Production & Hạ Tầng
+Chuẩn hóa Codebase: Giữ cấu trúc thư mục rõ ràng, mô-đun hóa giữa phần xử lý dữ liệu (data pipeline), huấn luyện/suy luận (inference) và API layer.
+
+Tận dụng Cloud & Data Pipeline: Xử lý dữ liệu lớn hiệu quả với các công dịch vụ lưu trữ & truy vấn cloud (S3, Athena,...) giúp hệ thống phản hồi nhanh và dễ mở rộng.
+
+💡 Key Takeaway: Làm AI thực chiến là sự cân bằng giữa độ chính xác của mô hình và hiệu năng của hệ thống. Lựa chọn đúng công cụ ngay từ đầu sẽ giúp bạn tiết kiệm hàng tuần debug và tối ưu.
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: Chia sẻ cho mọi người 1 repo hay giúp các bạn tiết kiệm token.
+url: https://discord.com/channels/1526532830627102781/1531239417220431873/1531239417220431873
+created_at: 
+tags: 
+--- CONTENT ---
+https://github.com/juliusbrussee/caveman
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: Chia sẻ về instance và tính phí trong Google Cloud Run
+url: https://discord.com/channels/1526532830627102781/1530944897429803090/1530944897429803090
+created_at: 
+tags: 
+--- CONTENT ---
+Chào mn, hôm nay thì đã bắt đầu các nhóm chọn đề tài đúng không, thì một số đề tài yêu cầu cần deploy trên cloud, thì bạn nghĩ nhóm bạn sẽ deploy trên Google Cloud Run. Bạn deploy kiểu như thế này, nghe theo lời Codex hay Claude (dưới đây ví dụ thôi):
+
+_**Lưu ý**_: Chú thích các tag trong các phần code và command dưới đây:
+
+- **[PROJECTID]** -> ID của project trên Google Cloud của dự án bạn (cụ thể là cái sẽ run các project của team bạn ấy).
+- **[BUILDNAME]** -> Tên của build hiện tại bạn deploy. Ví dụ: test, prod, feature-name,...
+
+```
+gcloud services enable run.googleapis.com containerregistry.googleapis.com cloudbuild.googleapis.com # Cái này chỉ chạy một lần để enable Cloud Build, GCR, và Container Registry thôi
+gcloud config set project [PROJECTID]
+gcloud builds submit --tag gcr.io/[PROJECTID]/[BUILDNAME] .
+gcloud run deploy [BUILDNAME]  --image gcr.io/[PROJECTID]/[BUILDNAME]  --platform managed --region asia-southeast1 --min-instan--ram 4G --cpu 1 --allow-unauthenticated
+```
+
+Tuy nhiên, nếu không biết về cách Google Cloud Run tính phí, đến cuối tháng nhóm bạn thấy bill trên Google Cloud đến *mấy chục đến hơn trăm dollar* và team bạn hốt hoảng luôn (Nói thật là mình cũng vài lần có bill AWS mấy chục đô la rồi do config ngu + quên tắt instance sau khi demo hoặc test). Nên mình sẽ chia sẻ cho các bạn về cách Google Cloud Run tính phí và cách giảm chi phí khi deploy tránh tình trạng như trên nhé.
+
+**Cách Google tính chi phí cho Cloud Run:**
+
+Thực ra thì trong Google Cloud Run, Google có 2 cách tính bill như sau:
+- **Tính phí theo request** (mặc định): Cái này là cách tính phí mặc định khi tạo bất cứ service Google Cloud Run nào, khi có bất cứ request (HTTP, FTP, Websocket,...) tới container service GCR thì sẽ tính phí thêm khi container chạy (tính theo từng GB RAM và vCPU) với mỗi container theo từng giây, và nếu số container hiện không đủ, thì Google sẽ deploy **thêm container** (autoscaling) tới số instance tối đa bạn định ra và cũng tính phí cho các instance này active (mà autoscaling cũng có trong cách bill thứ hai nữa, do GCR có autoscaling mặc định). 
+- Sau một khoảng thời gian không có request (hình như khoảng 15 phút thì phải) thì service quay về idle mode, scale back về số instance tối thiểu (Min instances) bạn định ra (mặc định là 0), nếu min instance là 0 thì lúc idle sẽ **không tính phí**, còn nếu min instances lớn hơn 0 thì idle time sẽ tính phí thấp hơn với mỗi instance nhân với min instances.
+- Điều này có nghĩa là sao? Tính phí theo request sẽ tốt hơn trong trường hợp traffic là không đều, rải rác (sproadic), spikey (kiểu traffic cao trong khoảng thời gian ngắn trong ngày/tuần/tháng), **và** project bạn không cần phải chạy liên tục (Thực ra cái này là chung cho cả GCR nói chung vì GCR container nên phải được deploy **stateless**). 
+- Nếu bạn chịu được việc ứng dụng cần cold start sau khi mỗi lần idle, hoặc trong lúc development ứng dụng thì bạn có thể đặt min instance là 0 luôn, lúc này không dùng thì chả tốn phí gì cả. 
+
+- **Tính phí theo instance**: Với cách bill này, vì sẽ tính phí từng container instance cho cả lifecycle luôn (cụ thể là không tắt instance thì tính phí cứng cho instance cả tháng luôn ấy), kể cả khi đang xử lý request hay idle. Kể cả min instance bằng 0 thì vẫn tính phí cho các instance luôn (tuy nhiên phí là phí mặc định thay vì scale theo instance). **Tuy nhiên**, phí theo giây cho RAM và vCPU sẽ _thấp hơn_ tính phí theo request.
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: [Chia sẻ] Các bộ skill mà mình dùng cho vibe coding hằng ngày
+url: https://discord.com/channels/1526532830627102781/1530935624419512584/1530935624419512584
+created_at: 
+tags: 
+--- CONTENT ---
+Trong workflow vibe coding hằng ngày, mình không chỉ prompt kiểu:
+
+> “Đọc codebase và làm feature này.”
+
+Cách đó ổn với task nhỏ. Nhưng khi project lớn hơn, agent dễ hiểu sai requirement, quên quyết định cũ, sửa module này nhưng phá module khác hoặc báo xong khi chưa verify đầy đủ.
+
+Đây là lúc mình dùng **Agent Skill**. Agent Skill đóng gói một quy trình để agent làm việc nhất quán: hỏi requirement, nghiên cứu codebase, lập plan, viết test và review kết quả.
+
+Hai bộ mình dùng nhiều:
+
+**1. Matt Pocock Skills**
+https://github.com/mattpocock/skills
+
+Bộ này giống toolbox, có thể chọn từng skill theo task:
+
+* `grill-with-docs`: hỏi sâu requirement và lưu quyết định vào tài liệu. (Tuy nhiên bạn sẽ bị hỏi rất rất rất rất nhiều nha)
+* `to-spec`: biến trao đổi mơ hồ thành spec.
+* `to-tickets`: chia spec thành ticket và dependency.
+* `tdd`, `diagnosing-bugs`, `code-review`: giúp agent test, debug và review có phương pháp hơn.
+
+Lợi ích lớn nhất không hẳn là code nhanh hơn, mà là giảm số lần agent “làm gần đúng”.
+
+**2. GSD**
+https://github.com/open-gsd/gsd-core
+
+GSD giống một framework quản lý toàn bộ workflow:
+
+**Discuss → Plan → Execute → Verify → Ship**
+
+Nó phù hợp với project dài, codebase lớn, feature nhiều module hoặc nhiều phase. Thông tin quan trọng được lưu vào `STATE.md`, `CONTEXT.md`, spec và plan, giúp hạn chế context rot và không phụ thuộc hoàn toàn vào lịch sử chat. Tuy nhiên có một nhược điểm ở skill này là một phase sẽ tốn cực kì nhiều quota nhé
+
+Tuy nhiên, Skill luôn có chi phí. Dùng GSD chỉ để sửa padding của một button hơi giống mở Jira và viết PRD cho một dòng CSS.
+
+Workflow của mình thường là:
+
+**Prompt trực tiếp cho task nhỏ.
+Dùng từng skill khi cần thêm kỷ luật.
+Dùng GSD khi scope, dependency và context bắt đầu thành vấn đề.**
+
+Agent Skill không phải “prompt thần thánh” hay plugin tăng IQ. Nó chỉ là một quy trình tốt đã được đóng gói. Dùng đúng task, agent làm việc có phương pháp hơn. Dùng sai task, việc năm phút có thể thành nghi lễ engineering cả buổi.
 --- COMMENTS ---
 
 === END ===
@@ -518,6 +906,43 @@ tags:
 --- COMMENTS ---
 
 === END ===
+
+=== ENTRY ===
+channel: chia-se
+title: 
+url: 
+created_at: 
+tags: 
+--- CONTENT ---
+
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: 
+url: 
+created_at: 
+tags: 
+--- CONTENT ---
+
+--- COMMENTS ---
+
+=== END ===
+
+=== ENTRY ===
+channel: chia-se
+title: 
+url: 
+created_at: 
+tags: 
+--- CONTENT ---
+
+--- COMMENTS ---
+
+=== END ===
+
 
 # Copy khối trống bên dưới để thêm entry mới:
 #
