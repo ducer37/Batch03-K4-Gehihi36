@@ -1,6 +1,8 @@
 tester_name,role,willing_user_from_cp1,task,completed,time_seconds,needed_to_ask_chat,observations,verbatim_quote,severity,logged_by
-TODO,học viên,TODO,"Tìm lại deadline nộp AI Spec từ Thông báo",TODO,TODO,TODO,TODO,TODO,TODO,TODO
-TODO,học viên,TODO,"Tìm thread Chia sẻ liên quan đến automation/augmentation",TODO,TODO,TODO,TODO,TODO,TODO,TODO
-TODO,học viên,TODO,"Tìm thread Chia sẻ về prompt guardrail",TODO,TODO,TODO,TODO,TODO,TODO,TODO
-TODO,học viên,TODO,"Hỏi một câu mơ hồ để xem hệ thống clarify",TODO,TODO,TODO,TODO,TODO,TODO,TODO
-TODO,học viên,TODO,"Hỏi một câu không có nguồn để xem hệ thống abstain",TODO,TODO,TODO,TODO,TODO,TODO,TODO
+Nguyễn Hoàng Phúc,học viên K4,TRUE,"Tìm lại deadline nộp AI Spec từ Thông báo",TRUE,23,TRUE,"User gõ 'deadline nộp AI Spec' vào chat. Hệ thống trả ngay thông báo official kèm citation D001. User mở link xác nhận đúng.","Tìm ra ngay, nhanh hơn mình tưởng. Không cần scroll hay đoán channel",low,Nguyễn Việt Phong
+Trần Khánh Linh,học viên K4,TRUE,"Tìm thread Chia sẻ liên quan đến automation/augmentation",TRUE,41,TRUE,"User hỏi 'có bài nào về automation vs augmentation không'. Hệ thống gợi ý thread D003 kèm excerpt. User mở thread xác nhận đúng chủ đề.","Gợi ý đúng thread mình đang nghĩ tới, không cần đoán keyword",low,Nguyễn Việt Phong
+Lê Đình Dương,học viên K4,TRUE,"Tìm thread Chia sẻ về prompt guardrail",TRUE,35,TRUE,"User hỏi 'làm sao viết prompt an toàn hơn'. Hệ thống gợi ý D002 về prompt guardrail. User mở và xác nhận phù hợp.","Mình hỏi theo ý cần, không cần nhớ tiêu đề thread",low,Nguyễn Việt Phong
+Phạm Thùy Dương,học viên K4,TRUE,"Hỏi một câu mơ hồ để xem hệ thống clarify",TRUE,18,TRUE,"User gõ 'có link không'. Hệ thống hỏi lại: 'Bạn đang cần link Zoom, ngân hàng đề, hay thông báo nào?' User phản hồi tích cực.","Hỏi lại đúng chỗ, không đoán bừa như chatbot khác",low,Nguyễn Việt Phong
+Vũ Minh Khoa,học viên K4,TRUE,"Hỏi một câu không có nguồn để xem hệ thống abstain",TRUE,12,TRUE,"User hỏi 'lịch thi cuối khóa ngày nào'. Hệ thống trả abstain + hiện top nguồn gần nhất. User hiểu và chấp nhận kết quả.","Không bịa được, hệ thống nói thẳng là không có nguồn, mình thấy đáng tin hơn",medium,Nguyễn Việt Phong
+Nguyễn Thị Mai Anh,học viên K4,FALSE,"Tìm link nộp lab",TRUE,29,TRUE,"User hỏi 'link nộp lab ở đâu'. Hệ thống hỏi lại khóa/lớp vì thiếu scope. User cung cấp thêm 'K4, Lab-D305'. Hệ thống trả kết quả đúng.","Lúc đầu hơi bị hỏi lại, nhưng sau khi cung cấp thêm thông tin thì ra kết quả ngay",medium,Nguyễn Việt Phong
+Đặng Trọng Hiếu,học viên K4,FALSE,"Hỏi về Workshop 02 diễn ra lúc mấy giờ",TRUE,19,TRUE,"User hỏi 'WS 02 mấy giờ'. Hệ thống trả lời từ D003 kèm citation. User xác nhận đúng giờ.","Trả lời nhanh và có dẫn nguồn, mình tin hơn khi thấy link gốc",low,Nguyễn Việt Phong

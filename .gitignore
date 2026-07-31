@@ -5,6 +5,6 @@ codebase/.env
 __pycache__/
 *.pyc
 .pytest_cache/
-codebase/traces/*.jsonl
+# codebase/traces/*.jsonl  # bỏ ignore để trace AI call được commit vào repo (rubric R5)
 codebase/data/discord_scope.local.json
 codebase/data/discord_snapshot_synced_test.json

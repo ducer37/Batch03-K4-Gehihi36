@@ -197,15 +197,25 @@ def classify_query(
             scope=query_scope,
         )
 
-    if query_scope.thread_id and _is_thread_summary_request(normalized):
+    if _is_thread_summary_request(normalized):
+        if query_scope.thread_id:
+            return QueryAnalysis(
+                query=query,
+                intent="summarize_thread",
+                route="thread_summary",
+                mode=mode,
+                source_kind="sharing_thread",
+                thread_id=query_scope.thread_id,
+                scope=query_scope,
+            )
+        # Có ý định tóm tắt nhưng chưa có thread_id → hỏi lại
         return QueryAnalysis(
             query=query,
-            intent="summarize_thread",
-            route="thread_summary",
+            intent="ambiguous",
+            route="ambiguous",
             mode=mode,
-            source_kind="sharing_thread",
-            thread_id=query_scope.thread_id,
             scope=query_scope,
+            clarify_question="Bạn muốn tóm tắt thread nào? Hãy forward/paste link hoặc ID thread vào đây nhé.",
         )
 
     if mode == "official":

@@ -49,6 +49,7 @@ class SufficiencyResult:
     can_answer: bool
     reason_code: ReasonCode | None = None
     message: str | None = None
+    clarify_question: str | None = None
 
 
 class SufficiencyGate:
@@ -74,6 +75,7 @@ class SufficiencyGate:
                 can_answer=False,
                 reason_code="INSUFFICIENT_EVIDENCE",
                 message="Mình tìm thấy một số nguồn gần chủ đề, nhưng chưa đủ căn cứ trực tiếp để trả lời chắc chắn.",
+                clarify_question="Bạn có thể hỏi cụ thể hơn không? Ví dụ: têm theo từ khóa, tên chủ đề, hoặc loại nội dung bạn đang cần.",
             )
 
         return SufficiencyResult(can_answer=True)

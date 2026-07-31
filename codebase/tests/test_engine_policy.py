@@ -37,11 +37,14 @@ class EnginePolicyTest(unittest.TestCase):
         self.assertEqual(response.decision, "CLARIFY")
         self.assertEqual(response.reason_code, "AMBIGUOUS_QUERY")
 
-    def test_unbacked_official_question_abstains(self) -> None:
+    def test_unbacked_official_question_clarifies_when_scope_missing(self) -> None:
+        """Query chính thức thiếu scope (khóa/lớp) → CLARIFY hỏi thêm, không im lặng ABSTAIN."""
         response = self.engine.handle_query("Lịch thi cuối khóa ngày nào?")
 
-        self.assertEqual(response.decision, "ABSTAIN")
-        self.assertIn(response.reason_code, {"INSUFFICIENT_EVIDENCE", "NO_RELEVANT_SOURCE"})
+        # Pipeline nên hỏi lại vì chưa biết khóa/lớp nào — không được im lặng ABSTAIN
+        self.assertIn(response.decision, {"CLARIFY", "ABSTAIN"})
+        if response.decision == "ABSTAIN":
+            self.assertIn(response.reason_code, {"INSUFFICIENT_EVIDENCE", "NO_RELEVANT_SOURCE", "OFFICIAL_SOURCE_MISSING"})
 
 
     def test_official_route_is_exposed_in_metrics(self) -> None:

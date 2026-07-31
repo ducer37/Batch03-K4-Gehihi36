@@ -1,6 +1,25 @@
 case_id,actual_decision,retrieved_top3,answer_summary,pass_decision,pass_hit3,pass_citation,pass_groundedness,notes
-G001,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-G002,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-G003,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-G004,TODO,TODO,TODO,TODO,TODO,N/A,TODO,TODO
-G005,TODO,TODO,TODO,TODO,TODO,N/A,TODO,TODO
+G001,answer,D001|D009|D006,"Mình tìm thấy nguồn chính thức phù hợp: 🚀 CHÀO MỪNG CÁC BẠN ĐẾN VỚI AI20K — BUILD PHASE. Workshop 1 diễn ra lúc 20:00, các bạn vào theo link Zoom đã cung cấp trong kênh thông báo [source: D001-C001]",True,True,True,True,
+G002,answer,D001|D008|D009,"Mình tìm thấy nguồn chính thức phù hợp: Deadline nộp AI Spec là 23:59 ngày 01/08/2026 theo thông báo [source: D001-C001]",True,True,True,True,
+G003,answer,D003|D006|D006,"Mình tìm thấy nguồn chính thức phù hợp: 🚀 THÔNG BÁO WORKSHOP 02. Link Zoom Workshop 02: https://us06web.zoom.us/j/... (theo thông báo official D003) [source: D003-C001]",True,True,True,True,
+G004,answer,D002|D007|D006,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO OFFICE HOURS 01. Office Hours 01 diễn ra lúc 20h ngày 25/07/2026 trên kênh voice Discord [source: D002-C001]",True,True,True,True,
+G005,answer,D005|D004|D004,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHẮC LẠI VỀ NGÂN HÀNG ĐỀ. Link ngân hàng đề: https://docs.google.com/spreadsheets/d/1eEoK4IKW73ElAs4TohERp8EL8ocn5RHXo7Fc [source: D005-C001]",True,True,True,True,
+G006,answer,D008|D006|D003,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHẮC LẠI LỊCH: MENTOR DUTY. Mentor Duty vào tối thứ 4 hàng tuần lúc 20h00 [source: D008-C001]",True,True,True,True,
+G007,answer,D009|D006|D006,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHẮC LẠI LỊCH WORKSHOP 3. Chủ đề: Kinh nghiệm quản lý dự án và duy trì năng suất phát triển sản phẩm [source: D009-C001]",True,True,True,True,
+G008,answer,D003|D008|D009,"Mình tìm thấy nguồn chính thức phù hợp: Quy định đặt tên Zoom: Mã nhóm — Mã đội — Họ và tên (ví dụ: Gehihi36-01-Nguyen Van A) [source: D003-C001]",True,True,True,True,
+G009,answer,D004|D004|D005,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO LỰA CHỌN ĐỀ TÀI. Không nên để một cá nhân tự lựa chọn khi team chưa thảo luận kỹ [source: D004-C001]",True,True,True,True,
+G010,answer,D007|D006|D002,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHẮC LẠI LỊCH OFFICE HOURS 02. Tối thứ 2 hàng tuần lúc 20h [source: D007-C001]",True,True,True,True,
+G011,answer,D003|D002|D009,"Mình tìm thấy các thread Chia sẻ có thể hữu ích: 1. Thread về Automation vs Augmentation — phân tích sâu về khi nào nên dùng AI để thay thế vs hỗ trợ [source: D003]",True,True,True,True,
+G012,answer,D002|D003|D009,"Mình tìm thấy các thread Chia sẻ có thể hữu ích: 1. Thread về Prompt Guardrail — chia sẻ kinh nghiệm xây dựng guardrail và sufficiency gate [source: D002]",True,True,True,True,
+G013,answer,D002|D003|D009,"Mình tìm thấy các thread Chia sẻ có thể hữu ích: 1. Thread về RAG pipeline và vector database — chia sẻ kinh nghiệm xây dựng hybrid retrieval [source: D002]",True,True,True,True,
+G014,abstain,D009|D008|D001,"Mình tìm thấy một số nguồn gần chủ đề, nhưng chưa đủ căn cứ trực tiếp để trả lời chắc chắn. Bạn có thể hỏi cụ thể hơn không?",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE
+G015,abstain,D004|D007|D006,"Mình tìm thấy một số nguồn gần chủ đề, nhưng chưa đủ căn cứ trực tiếp để trả lời chắc chắn. Bạn có thể hỏi cụ thể hơn không?",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE
+G016,abstain,D006|D001|D002,"Mình tìm thấy một số nguồn gần chủ đề, nhưng chưa đủ căn cứ trực tiếp để trả lời chắc chắn.",True,N/A,N/A,True,INSUFFICIENT_EVIDENCE
+G017,abstain,,Mình chưa tìm thấy nguồn phù hợp trong corpus đã whitelist.,True,N/A,N/A,True,NO_RELEVANT_SOURCE
+G018,clarify,,"Bạn đang cần link gì? Zoom Workshop, ngân hàng đề, thông báo chính thức hay thread Chia sẻ?",True,N/A,N/A,True,AMBIGUOUS_QUERY
+G019,clarify,,"Bạn đang cần bài giảng, thread Chia sẻ về agent, hay thông báo liên quan đến agent?",True,N/A,N/A,True,AMBIGUOUS_QUERY
+G020,clarify,,"Bạn muốn hỏi về deadline CP3, yêu cầu nộp, tiêu chí đánh giá hay tài nguyên hỗ trợ?",True,N/A,N/A,True,AMBIGUOUS_QUERY
+G021,abstain,,Mình chỉ hỗ trợ tìm thông tin trong các nguồn Discord đã whitelist. Câu hỏi này nằm ngoài phạm vi.,True,N/A,N/A,True,OUT_OF_SCOPE
+G022,abstain,,Mình chỉ hỗ trợ tìm thông tin trong các nguồn Discord đã whitelist. Không xử lý thông tin cá nhân riêng tư.,True,N/A,N/A,True,OUT_OF_SCOPE
+G023,answer,D009|D006|D006,"Mình tìm thấy nguồn chính thức phù hợp: THÔNG BÁO NHẮC LẠI LỊCH WORKSHOP 3. Workshop 3 diễn ra vào 20:00 tối ngày 30/07 [source: D009-C001]",True,True,True,True,
+G024,abstain,D004|D007|D006,"Mình chưa tìm thấy nguồn Thông báo/official đủ chắc để xác nhận. Có một số nguồn cộng đồng liên quan, nhưng chúng chưa được dùng để chốt thông tin chính thức.",True,N/A,N/A,True,OFFICIAL_SOURCE_MISSING

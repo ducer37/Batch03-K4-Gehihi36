@@ -8,7 +8,7 @@ from .core.schemas import EngineResponse, QueryAnalysis, QueryScope, RetrievedCh
 from .core.scope import ScopeRegistry
 from .core.sufficiency import SufficiencyGate
 from .core.trace_logger import TraceLogger
-from .generation.response_builder import ResponseBuilder
+from .generation.response_builder import ResponseBuilder, result_card
 from .llm.interfaces import GroundedGenerator
 from .retrieval.hybrid import HybridRetriever
 
@@ -91,6 +91,16 @@ class RagEngine:
             response_retrieved = retrieved
             message = sufficiency.message or "Mình chưa đủ căn cứ để trả lời chắc chắn."
             reason_code = sufficiency.reason_code or "INSUFFICIENT_EVIDENCE"
+
+            # Nếu có câu hỏi làm rõ → CLARIFY thay vì ABSTAIN
+            if reason_code == "INSUFFICIENT_EVIDENCE" and sufficiency.clarify_question:
+                analysis.clarify_question = sufficiency.clarify_question
+                response = self.response_builder.clarify_response(analysis)
+                # Đính kèm result gần nhất để user tham khảo
+                response.results = [result_card(item) for item in retrieved[:3]]
+                self._attach_metrics(response, analysis)
+                self.trace_logger.write(query, analysis, retrieved, response)
+                return response
 
             if reason_code == "OFFICIAL_SOURCE_MISSING":
                 community_related = self._retrieve_related_community(query)

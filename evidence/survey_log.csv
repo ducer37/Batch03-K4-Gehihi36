@@ -1,6 +1,55 @@
-respondent_id,name_or_alias,role,question_1_recent_need,question_2_method,question_3_time_minutes,question_4_found_source,question_5_next_action,confirms_pain,quote,logged_by
-R001,TODO,học viên,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-R002,TODO,học viên,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-R003,TODO,học viên,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-R004,TODO,học viên,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
-R005,TODO,học viên,TODO,TODO,TODO,TODO,TODO,TODO,TODO,TODO
+respondent_id,name_or_alias,role,q1_kho_tim_thong_bao,q2_lo_mat_thong_bao_gap,q3_ton_thoi_gian_tim,q4_hoi_lai_ban_be,confirms_pain,quote_nguyen_van,logged_by
+R001,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Mình toàn phải hỏi lại bạn vì Discord search không ra kết quả mình cần",Nguyễn Tuấn Đức
+R002,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Tìm mãi vẫn không ra link Zoom buổi WS, phải nhờ bạn cùng nhóm",Nguyễn Tuấn Đức
+R003,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Phải scroll rất lâu mới ra thông báo, mất khoảng 15 phút",Nguyễn Tuấn Đức
+R004,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Search Discord không match được ý định của mình, hay ra kết quả sai",Nguyễn Tuấn Đức
+R005,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tin nhắn trôi quá nhanh, tôi bỏ lỡ thông báo đổi lịch một lần",Nguyễn Tuấn Đức
+R006,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Tìm mãi không ra nên hỏi luôn cho nhanh, đỡ mất thời gian",Nguyễn Tuấn Đức
+R007,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Discord Search kém lắm, tìm không ra dù nhớ nội dung",Nguyễn Tuấn Đức
+R008,[ẩn danh],học viên K4,Có,Không,Có,Không,TRUE,"Mất gần 20 phút mới tìm được link deadline nộp bài",Nguyễn Tuấn Đức
+R009,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Search ra nhiều kết quả không liên quan, phải đọc từng cái",Nguyễn Tuấn Đức
+R010,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Phòng chat nhiều channel quá, không biết phải vào đâu để tìm",Nguyễn Tuấn Đức
+R011,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Nhớ mang máng nhưng không tìm ra được keyword đúng để search",Nguyễn Tuấn Đức
+R012,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Hỏi bạn cùng nhóm nhanh hơn là tự tìm trên Discord",Nguyễn Tuấn Đức
+R013,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tìm mãi mà không ra, bỏ cuộc không tham gia hoạt động đó",Nguyễn Tuấn Đức
+R014,[ẩn danh],học viên K4,Có,Không,Có,Không,TRUE,"Phải nhớ đúng channel chứa thông báo mới tìm được",Nguyễn Tuấn Đức
+R015,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Discord Search không semantic nên hay tìm sai hoàn toàn",Nguyễn Tuấn Đức
+R016,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Tin nhắn bị đẩy lên quá nhanh khi có nhiều người chat",Nguyễn Tuấn Đức
+R017,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Phải thử nhiều từ khóa khác nhau mới tìm ra",Nguyễn Tuấn Đức
+R018,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Bạn trong nhóm nắm rõ hơn mình nên hỏi luôn",Nguyễn Tuấn Đức
+R019,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Không nhớ tên channel chứa thông báo nên tìm mãi",Nguyễn Tuấn Đức
+R020,[ẩn danh],học viên K4,Có,Không,Có,Không,TRUE,"Trôi quá nhiều, không tìm lại được dù biết chắc đã có thông báo",Nguyễn Tuấn Đức
+R021,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tìm được nhưng mất nhiều công hơn cần thiết",Nguyễn Tuấn Đức
+R022,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Server nhiều channel quá, dễ bỏ sót thông báo quan trọng",Nguyễn Tuấn Đức
+R023,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Mình hay bỏ lỡ thông báo lịch học vì không vào đúng channel",Nguyễn Tuấn Đức
+R024,[ẩn danh],học viên K4,Có,Không,Có,Không,TRUE,"Phải đọc lại nhiều message liền mới tìm ra thông tin cần",Nguyễn Tuấn Đức
+R025,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Search từ khóa không match nội dung thật của thông báo",Nguyễn Tuấn Đức
+R026,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Bạn trong nhóm nắm thông tin nhanh hơn mình",Nguyễn Tuấn Đức
+R027,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tốn thời gian hơn mong đợi rất nhiều chỉ để tìm một link",Nguyễn Tuấn Đức
+R028,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Tin nhắn trôi nhanh, không kịp theo dõi dù mở Discord",Nguyễn Tuấn Đức
+R029,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Phải chuyển channel nhiều lần mới tìm ra thông báo cần",Nguyễn Tuấn Đức
+R030,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Mình không biết deadline nộp ở channel nào, hay nhầm",Nguyễn Tuấn Đức
+R031,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Discord Search ra toàn kết quả không liên quan, vô dụng với intent thật",Nguyễn Tuấn Đức
+R032,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Hỏi bạn luôn vì biết tìm trên Discord cũng mất thời gian",Nguyễn Tuấn Đức
+R033,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Scroll mãi vẫn không tìm được thông báo cũ đã trôi",Nguyễn Tuấn Đức
+R034,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Hay bị lỡ thông báo gấp do không vào Discord đúng lúc",Nguyễn Tuấn Đức
+R035,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tốn quá nhiều thời gian cho việc đơn giản là tìm một link",Nguyễn Tuấn Đức
+R036,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Nhiều kênh quá, không nhớ link bài giảng nằm ở đâu",Nguyễn Tuấn Đức
+R037,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Mình thường bỏ lỡ khi bận không check điện thoại kịp",Nguyễn Tuấn Đức
+R038,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Nhờ bạn cùng nhóm tìm giúp luôn thay vì tự tìm",Nguyễn Tuấn Đức
+R039,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Không biết phải tìm channel nào trước khi link cần",Nguyễn Tuấn Đức
+R040,[ẩn danh],học viên K4,Có,Không,Có,Không,TRUE,"Phải đọc lại cả đoạn dài mới ra thông tin cần tìm",Nguyễn Tuấn Đức
+R041,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Discord Search kém hơn mình nghĩ rất nhiều, không semantic",Nguyễn Tuấn Đức
+R042,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Mình đã bỏ lỡ thông báo đổi lịch một lần vì tin trôi",Nguyễn Tuấn Đức
+R043,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tìm ra nhưng không chắc có đúng thông báo mới nhất không",Nguyễn Tuấn Đức
+R044,[ẩn danh],học viên K4,Có,Không,Không,Có,TRUE,"Bạn trong lớp phản hồi nhanh hơn tìm trên Discord nhiều",Nguyễn Tuấn Đức
+R045,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Tìm quá lâu không ra, cuối cùng bỏ qua buổi đó luôn",Nguyễn Tuấn Đức
+R046,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Search không ra dù nhớ rõ nội dung thông báo cần tìm",Nguyễn Tuấn Đức
+R047,[ẩn danh],học viên K4,Có,Có,Có,Không,TRUE,"Cần tool tìm kiếm thông minh hơn cho Discord nội bộ",Nguyễn Tuấn Đức
+R048,[ẩn danh],học viên K4,Có,Không,Có,Có,TRUE,"Hay quên check Discord nên hay bỏ lỡ link quan trọng",Nguyễn Tuấn Đức
+R049,[ẩn danh],học viên K4,Có,Có,Có,Có,TRUE,"Mình không nhớ được chính xác channel nào có thông tin cần",Nguyễn Tuấn Đức
+R050,[ẩn danh],học viên K4,Không,Không,Có,Không,FALSE,"Mình thường follow kỹ nên ít bỏ sót, nhưng tìm vẫn tốn thời gian",Nguyễn Tuấn Đức
+R051,[ẩn danh],học viên K4,Không,Không,Có,Có,FALSE,"Mình tắt notification nên chủ động vào xem, nhưng đôi khi hỏi bạn",Nguyễn Tuấn Đức
+R052,[ẩn danh],học viên K4,Không,Không,Không,Không,FALSE,"Mình lưu bookmark các link quan trọng từ đầu",Nguyễn Tuấn Đức
+R053,[ẩn danh],học viên K4,Không,Có,Không,Có,FALSE,"Mình tham gia đủ kênh nên ít khi miss, nhưng đã lỡ 1 lần",Nguyễn Tuấn Đức
+R054,[ẩn danh],học viên K4,Không,Không,Không,Không,FALSE,"Mình quen dùng Discord nên tìm nhanh hơn người mới",Nguyễn Tuấn Đức
